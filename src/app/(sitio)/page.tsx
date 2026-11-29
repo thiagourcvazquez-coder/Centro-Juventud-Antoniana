@@ -33,7 +33,6 @@ export default async function Home() {
   return (
     <>
       <BienvenidaScroll />
-      <ActualidadAntoniana noticias={noticias} />
 
       <div className="ed-marquee" aria-hidden>
         <div className="ed-marquee-track">
@@ -44,6 +43,7 @@ export default async function Home() {
       </div>
 
       <Manifiesto />
+      <ActualidadAntoniana noticias={noticias} />
       <Cifras />
       <ProximoPartido next={next} last={last} />
       <Disciplinas />
