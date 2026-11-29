@@ -41,7 +41,9 @@ export default async function SociosPage() {
       <section className="so-cats" aria-label="Categorías de socios">
         {categorias.map(c => (
           <article key={c.id} className="so-cat">
-            <h2>{c.nombre}</h2>
+            <div className="so-cat-top">
+              <h2>{c.nombre}</h2>
+            </div>
             <p className="so-precio">
               {fmtPesos(c.precio_mensual)} <small>/ mes</small>
             </p>

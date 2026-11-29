@@ -798,13 +798,23 @@ body::before {
 
 
 .so-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px; }
-.so-cat { background: var(--azul-marino-dark); border: 1px solid var(--borde); border-top: 3px solid var(--azul-electrico); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
-.so-cat h2 { font-family: var(--display); font-weight: 400; font-size: 34px; text-transform: uppercase; }
-.so-precio { font-family: var(--display); font-size: 48px; color: var(--oro); line-height: 1; }
-.so-precio small { font-family: inherit; font-size: 18px; color: var(--gris); }
-.so-desc { color: var(--gris); line-height: 1.5; }
-.so-cat ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.so-cat li::before { content: '✦ '; color: var(--azul-electrico); }
+.so-cat { display: flex; flex-direction: column; gap: 14px; padding-bottom: 26px; background: #ffffff; color: #0c2236; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
+.so-cat-top { padding: 24px 26px 22px; background: linear-gradient(135deg, #0c3553, #082337); }
+.so-cat h2 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: var(--blanco); text-transform: uppercase; }
+.so-precio { padding: 0 26px; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: #0c2236; }
+.so-precio small { font-size: 15px; font-weight: 600; letter-spacing: 0; color: #5d7186; }
+.so-desc { padding: 0 26px; color: #5d7186; line-height: 1.5; }
+.so-cat ul { list-style: none; display: flex; flex-direction: column; gap: 9px; padding: 0 26px; margin-top: 2px; }
+.so-cat li { display: flex; gap: 10px; }
+.so-cat li::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: #e7f8f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") no-repeat center / 11px;
+}
 .so-nota { color: var(--gris); font-size: 14px; margin: 20px 0 80px; }
 .so-comp .ed-titulo { margin-bottom: 30px; }
 .so-tabla-wrap { overflow-x: auto; }
