@@ -11,11 +11,11 @@ export const metadata = {
 const COMPARATIVA: [string, string, string][] = [
   ['Acceso al Estadio Fray Honorato Pistoia', 'Incluido / Preferencial', 'Entrada general'],
   ['Prioridad en la compra y canje de entradas', 'Prioridad exclusiva', 'Sujeto a remanente'],
-  ['Descuentos en la tienda oficial del club', 'Precios diferenciales / Descuentos', '❌ Precio de lista'],
-  ['Descuento en Comercios Adheridos (+25 locales)', 'Hasta 20% OFF', '❌ No disponible'],
+  ['Descuentos en la tienda oficial del club', 'Precios diferenciales / Descuentos', 'Precio de lista'],
+  ['Descuento en Comercios Adheridos (+25 locales)', 'Hasta 20% OFF', 'No disponible'],
   ['Acceso a instalaciones y Polideportivo', 'Tarifa bonificada', 'Tarifa plena'],
-  ['Participación en sorteos y experiencias', 'Sí', '❌ No'],
-  ['Voto en asambleas (según antigüedad)', 'Sí', '❌ No'],
+  ['Participación en sorteos y experiencias', 'Sí', 'No'],
+  ['Voto en asambleas (según antigüedad)', 'Sí', 'No'],
 ]
 
 function CtaGlobalfan() {

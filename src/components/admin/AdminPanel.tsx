@@ -178,7 +178,7 @@ function ClientesTab({
       mostrarToast(editando ? 'Error al actualizar' : 'Error al crear cliente')
       return
     }
-    mostrarToast(editando ? '✅ Cliente actualizado' : '✅ Cliente creado')
+    mostrarToast(editando ? 'Cliente actualizado' : 'Cliente creado')
     setModalAbierto(false)
     cargar()
   }
@@ -190,7 +190,7 @@ function ClientesTab({
       mostrarToast('Error al eliminar')
       return
     }
-    mostrarToast('✅ Cliente eliminado')
+    mostrarToast('Cliente eliminado')
     cargar()
   }
 
@@ -397,7 +397,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
     }
     const { data } = sb.storage.from('noticias').getPublicUrl(path)
     setForm(f => ({ ...f, imagen_url: data.publicUrl }))
-    mostrarToast('✅ Imagen subida')
+    mostrarToast('Imagen subida')
   }
 
   async function guardar() {
@@ -426,7 +426,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
       mostrarToast(error.code === '23505' ? 'Ya existe una noticia con ese slug' : 'Error al guardar')
       return
     }
-    mostrarToast(editando ? '✅ Noticia actualizada' : '✅ Noticia creada')
+    mostrarToast(editando ? 'Noticia actualizada' : 'Noticia creada')
     setModalAbierto(false)
     cargar()
   }
@@ -438,7 +438,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
       mostrarToast('Error al eliminar')
       return
     }
-    mostrarToast('✅ Noticia eliminada')
+    mostrarToast('Noticia eliminada')
     cargar()
   }
 
@@ -699,7 +699,7 @@ function SociosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
       mostrarToast('Error al guardar')
       return
     }
-    mostrarToast(editando ? '✅ Categoría actualizada' : '✅ Categoría creada')
+    mostrarToast(editando ? 'Categoría actualizada' : 'Categoría creada')
     setModalAbierto(false)
     cargar()
   }
@@ -711,7 +711,7 @@ function SociosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
       mostrarToast('Error al eliminar')
       return
     }
-    mostrarToast('✅ Categoría eliminada')
+    mostrarToast('Categoría eliminada')
     cargar()
   }
 

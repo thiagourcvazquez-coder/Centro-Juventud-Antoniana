@@ -26,7 +26,7 @@ export default function ContactModal({
           action="https://formsubmit.co/thiagovazquezalm@gmail.com"
           method="POST"
           onSubmit={() => {
-            mostrarToast('✅ Mensaje enviado correctamente')
+            mostrarToast('Mensaje enviado correctamente')
             onCerrar()
           }}
         >
@@ -59,7 +59,7 @@ export default function ContactModal({
           </button>
         </form>
         <button className="btn-cerrar-modal" onClick={onCerrar}>
-          ✕ Cerrar
+          Cerrar
         </button>
       </div>
     </div>
