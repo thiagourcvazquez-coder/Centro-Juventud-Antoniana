@@ -50,7 +50,7 @@ export default function ContactModal({
           <textarea
             id="contacto-mensaje"
             name="mensaje"
-            placeholder="Escribe tu mensaje aquí..."
+            placeholder="Escribí tu mensaje"
             required
           />
           <input type="hidden" name="_captcha" value="false" />

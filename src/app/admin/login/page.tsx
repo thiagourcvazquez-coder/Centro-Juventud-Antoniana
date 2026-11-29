@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
           onKeyDown={e => e.key === 'Enter' && login()}
         />
         <button className="btn-login" onClick={login} disabled={cargando}>
-          {cargando ? 'Ingresando...' : 'Iniciar Sesión'}
+          {cargando ? 'Ingresando' : 'Iniciar Sesión'}
         </button>
         <p className="login-error" style={{ display: error ? 'block' : 'none' }}>
           Email o contraseña incorrectos

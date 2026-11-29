@@ -9,6 +9,30 @@ type Tab = 'noticias' | 'socios' | 'clientes'
 
 const sb = createClient()
 
+const ICONOS = {
+  noticias: <path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Zm13 4h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4" />,
+  socios: <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5V8Zm11-2v12" />,
+  clientes: <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15 4.1a3 3 0 0 1 0 5.8" />,
+  salir: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
+}
+
+function Icono({ n }: { n: keyof typeof ICONOS }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {ICONOS[n]}
+    </svg>
+  )
+}
+
+function Vacio({ icono, texto }: { icono: keyof typeof ICONOS; texto: string }) {
+  return (
+    <div className="empty-state">
+      <div className="icon"><Icono n={icono} /></div>
+      <p>{texto}</p>
+    </div>
+  )
+}
+
 export default function AdminPanel() {
   const router = useRouter()
   const [tab, setTab] = useState<Tab>('noticias')
@@ -40,27 +64,31 @@ export default function AdminPanel() {
             <small>Panel de gestión</small>
           </span>
         </div>
+        <p className="sidebar-seccion">Gestión</p>
         <nav className="sidebar-nav">
           {(
             [
-              ['noticias', '📰', 'Noticias'],
-              ['socios', '🎟️', 'Socios'],
-              ['clientes', '👥', 'Clientes'],
-            ] as [Tab, string, string][]
-          ).map(([key, icono, label]) => (
+              ['noticias', 'Noticias'],
+              ['socios', 'Socios'],
+              ['clientes', 'Clientes'],
+            ] as [Tab, string][]
+          ).map(([key, label]) => (
             <button
               key={key}
               className={`nav-item${tab === key ? ' active' : ''}`}
               onClick={() => setTab(key)}
             >
-              <span className="nav-icon">{icono}</span>
+              <span className="nav-icon"><Icono n={key} /></span>
               <span className="nav-label">{label}</span>
             </button>
           ))}
         </nav>
         <div className="sidebar-footer">
+          <a className="btn-ver-sitio" href="/" target="_blank" rel="noopener noreferrer">
+            Ver sitio
+          </a>
           <button className="btn-logout" onClick={logout}>
-            ⏻ Cerrar sesión
+            <Icono n="salir" /> Cerrar sesión
           </button>
         </div>
       </aside>
@@ -169,7 +197,10 @@ function ClientesTab({
   return (
     <div id="page-clientes" className="page active">
       <div className="page-header">
-        <h1>Clientes</h1>
+        <div>
+          <h1>Clientes</h1>
+          <p className="page-sub">Contactos del club.</p>
+        </div>
         <button className="btn-add" onClick={abrirNuevo}>
           + Nuevo Cliente
         </button>
@@ -178,7 +209,7 @@ function ClientesTab({
         <div className="table-toolbar">
           <input
             className="search-input"
-            placeholder="🔍 Buscar cliente..."
+            placeholder="Buscar cliente"
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
           />
@@ -197,15 +228,12 @@ function ClientesTab({
             <tbody>
               {clientes === null ? (
                 <tr className="loading-row">
-                  <td colSpan={5}>Cargando...</td>
+                  <td colSpan={5}>Cargando</td>
                 </tr>
               ) : filtrados.length === 0 ? (
                 <tr>
                   <td colSpan={5}>
-                    <div className="empty-state">
-                      <div className="icon">👥</div>
-                      <p>Sin clientes</p>
-                    </div>
+                    <Vacio icono="clientes" texto="Sin clientes" />
                   </td>
                 </tr>
               ) : (
@@ -268,7 +296,7 @@ function ClientesTab({
             <label>Teléfono</label>
             <input
               type="tel"
-              placeholder="387..."
+              placeholder="387 1234567"
               value={form.telefono}
               onChange={e => setForm({ ...form, telefono: e.target.value })}
             />
@@ -313,6 +341,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   const [editando, setEditando] = useState<Noticia | null>(null)
   const [form, setForm] = useState(FORM_NOTICIA)
   const [subiendo, setSubiendo] = useState(false)
+  const [busqueda, setBusqueda] = useState('')
 
   const cargar = useCallback(async () => {
     const { data, error } = await sb
@@ -329,6 +358,11 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   useEffect(() => {
     cargar()
   }, [cargar])
+
+  const q = busqueda.toLowerCase()
+  const filtradas = (noticias ?? []).filter(
+    n => n.titulo.toLowerCase().includes(q) || n.categoria.toLowerCase().includes(q),
+  )
 
   function abrirNuevo() {
     setEditando(null)
@@ -411,42 +445,66 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   return (
     <div id="page-noticias" className="page active">
       <div className="page-header">
-        <h1>Noticias</h1>
+        <div>
+          <h1>Noticias</h1>
+          <p className="page-sub">Lo que publiques acá aparece en la home y en /noticias.</p>
+        </div>
         <button className="btn-add" onClick={abrirNuevo}>
-          + Nueva Noticia
+          + Nueva noticia
         </button>
       </div>
+      {noticias && (
+        <div className="stats-grid">
+          <div className="stat-card"><p className="label">Total</p><p className="value">{noticias.length}</p></div>
+          <div className="stat-card stat-verde"><p className="label">Publicadas</p><p className="value">{noticias.filter(n => n.publicada).length}</p></div>
+          <div className="stat-card stat-rojo"><p className="label">Borradores</p><p className="value">{noticias.filter(n => !n.publicada).length}</p></div>
+          <div className="stat-card stat-oro"><p className="label">Destacadas</p><p className="value">{noticias.filter(n => n.destacada).length}</p></div>
+        </div>
+      )}
       <div className="tabla-container">
+        <div className="table-toolbar">
+          <input
+            className="search-input"
+            placeholder="Buscar por título o categoría"
+            value={busqueda}
+            onChange={e => setBusqueda(e.target.value)}
+          />
+        </div>
         <div style={{ overflowX: 'auto' }}>
           <table>
             <thead>
               <tr>
-                <th>Título</th>
+                <th>Noticia</th>
                 <th>Categoría</th>
                 <th>Estado</th>
                 <th>Fecha</th>
-                <th>Acciones</th>
+                <th />
               </tr>
             </thead>
             <tbody>
               {noticias === null ? (
                 <tr className="loading-row">
-                  <td colSpan={5}>Cargando...</td>
+                  <td colSpan={5}>Cargando</td>
                 </tr>
-              ) : noticias.length === 0 ? (
+              ) : filtradas.length === 0 ? (
                 <tr>
                   <td colSpan={5}>
-                    <div className="empty-state">
-                      <div className="icon">📰</div>
-                      <p>Sin noticias</p>
-                    </div>
+                    <Vacio icono="noticias" texto="Todavía no hay noticias" />
                   </td>
                 </tr>
               ) : (
-                noticias.map(n => (
+                filtradas.map(n => (
                   <tr key={n.id}>
-                    <td>{n.titulo}</td>
-                    <td>{n.categoria}</td>
+                    <td>
+                      <div className="td-noticia">
+                        {n.imagen_url ? <img src={n.imagen_url} alt="" /> : <span className="td-thumb-vacio" />}
+                        <div>
+                          <strong>{n.titulo}</strong>
+                          <small>/noticias/{n.slug}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span className="badge badge-cat">{n.categoria}</span></td>
                     <td>
                       <span className={`badge ${n.publicada ? 'badge-activo' : 'badge-inactivo'}`}>
                         {n.publicada ? 'Publicada' : 'Borrador'}
@@ -454,7 +512,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
                       {n.destacada && <span className="badge badge-tarjeta">Destacada</span>}
                     </td>
                     <td>{new Date(n.fecha_publicacion).toLocaleDateString('es-AR')}</td>
-                    <td>
+                    <td className="td-acciones">
                       <button className="btn-action btn-edit" onClick={() => abrirEditar(n)}>
                         Editar
                       </button>
@@ -523,7 +581,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
             />
             <input
               type="text"
-              placeholder="o pegá una URL de imagen"
+              placeholder="O pegá una URL de imagen"
               style={{ marginTop: 8 }}
               value={form.imagen_url}
               onChange={e => setForm({ ...form, imagen_url: e.target.value })}
@@ -660,65 +718,50 @@ function SociosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   return (
     <div id="page-socios" className="page active">
       <div className="page-header">
-        <h1>Categorías de Socios</h1>
+        <div>
+          <h1>Socios</h1>
+          <p className="page-sub">Categorías y cuotas que se muestran en /socios y en la home.</p>
+        </div>
         <button className="btn-add" onClick={abrirNuevo}>
-          + Nueva Categoría
+          + Nueva categoría
         </button>
       </div>
-      <div className="tabla-container">
-        <div style={{ overflowX: 'auto' }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Orden</th>
-                <th>Nombre</th>
-                <th>Cuota mensual</th>
-                <th>Beneficios</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {categorias === null ? (
-                <tr className="loading-row">
-                  <td colSpan={6}>Cargando...</td>
-                </tr>
-              ) : categorias.length === 0 ? (
-                <tr>
-                  <td colSpan={6}>
-                    <div className="empty-state">
-                      <div className="icon">🎟️</div>
-                      <p>Sin categorías</p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                categorias.map(c => (
-                  <tr key={c.id}>
-                    <td>{c.orden}</td>
-                    <td>{c.nombre}</td>
-                    <td>${Number(c.precio_mensual).toLocaleString('es-AR')}</td>
-                    <td>{c.beneficios.length}</td>
-                    <td>
-                      <span className={`badge ${c.activa ? 'badge-activo' : 'badge-inactivo'}`}>
-                        {c.activa ? 'Activa' : 'Oculta'}
-                      </span>
-                    </td>
-                    <td>
-                      <button className="btn-action btn-edit" onClick={() => abrirEditar(c)}>
-                        Editar
-                      </button>
-                      <button className="btn-action btn-delete" onClick={() => eliminar(c.id)}>
-                        Eliminar
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {categorias === null ? (
+        <p className="page-sub">Cargando</p>
+      ) : categorias.length === 0 ? (
+        <div className="tabla-container"><Vacio icono="socios" texto="Sin categorías" /></div>
+      ) : (
+        <div className="cats-grid">
+          {categorias.map(c => (
+            <article key={c.id} className={`cat-card${c.activa ? '' : ' oculta'}`}>
+              <div className="cat-card-top">
+                <div>
+                  <h3>{c.nombre}</h3>
+                  <p className="orden">Orden {c.orden}</p>
+                </div>
+                <span className={`badge ${c.activa ? 'badge-activo' : 'badge-inactivo'}`}>
+                  {c.activa ? 'Visible' : 'Oculta'}
+                </span>
+              </div>
+              <p className="cat-precio">
+                ${Number(c.precio_mensual).toLocaleString('es-AR')} <small>/ mes</small>
+              </p>
+              {c.descripcion && <p className="cat-desc">{c.descripcion}</p>}
+              <ul>
+                {c.beneficios.map(b => <li key={b}>{b}</li>)}
+              </ul>
+              <div className="cat-card-acciones">
+                <button className="btn-action btn-edit" onClick={() => abrirEditar(c)}>
+                  Editar
+                </button>
+                <button className="btn-action btn-delete" onClick={() => eliminar(c.id)}>
+                  Eliminar
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
-      </div>
+      )}
 
       {/* MODAL CATEGORÍA */}
       <div
