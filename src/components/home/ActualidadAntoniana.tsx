@@ -1,6 +1,19 @@
 import Link from 'next/link'
 import type { Noticia } from '@/lib/types'
 import NoticiaCard from '@/components/noticias/NoticiaCard'
+import { fmtFecha } from '@/lib/contenido'
+
+function NoticiaFila({ n }: { n: Noticia }) {
+  return (
+    <Link href={`/noticias/${n.slug}`} className="nt-fila">
+      <img src={n.imagen_url || '/images/hinchada-lerma.jpg'} alt="" loading="lazy" decoding="async" />
+      <div>
+        <time className="nt-fecha" dateTime={n.fecha_publicacion}>{fmtFecha(n.fecha_publicacion)}</time>
+        <h3 className="nt-fila-titulo">{n.titulo}</h3>
+      </div>
+    </Link>
+  )
+}
 
 export default function ActualidadAntoniana({ noticias }: { noticias: Noticia[] }) {
   const [destacada, ...resto] = noticias
@@ -9,14 +22,12 @@ export default function ActualidadAntoniana({ noticias }: { noticias: Noticia[] 
     <section className="nt-home" aria-labelledby="actualidad-titulo">
       <div className="nt-home-top" data-rv>
         <div>
-          <p className="ed-eyebrow">Noticias</p>
+          <p className="nt-chip">Actualidad</p>
           <h2 id="actualidad-titulo" className="ed-titulo">
-            Actualidad <span className="ed-serif ed-celeste">Antoniana</span>
+            Últimas <span className="ed-celeste">noticias</span>
           </h2>
         </div>
-        <Link href="/noticias" className="ed-btn ed-btn-sm">
-          Ver todas las noticias <span aria-hidden>→</span>
-        </Link>
+        <Link href="/noticias" className="ed-link">Todas las noticias</Link>
       </div>
 
       {destacada ? (
@@ -24,7 +35,7 @@ export default function ActualidadAntoniana({ noticias }: { noticias: Noticia[] 
           <NoticiaCard n={destacada} grande />
           {resto.length > 0 && (
             <div className="nt-home-resto">
-              {resto.slice(0, 4).map(n => <NoticiaCard key={n.id} n={n} />)}
+              {resto.slice(0, 3).map(n => <NoticiaFila key={n.id} n={n} />)}
             </div>
           )}
         </div>

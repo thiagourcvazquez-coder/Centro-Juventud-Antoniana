@@ -7,7 +7,9 @@ import Disciplinas from '@/components/home/Disciplinas'
 import Explora from '@/components/home/Explora'
 import ActualidadAntoniana from '@/components/home/ActualidadAntoniana'
 import SponsorsOficiales from '@/components/home/SponsorsOficiales'
-import { getNoticias } from '@/lib/contenido'
+import VideoVisible from '@/components/VideoVisible'
+import HaceteSocio from '@/components/home/HaceteSocio'
+import { getCategoriasSocios, getNoticias } from '@/lib/contenido'
 import { getJuventudMatches } from '@/lib/stats'
 
 // Partidos y noticias se leen en cada request (resultados en vivo).
@@ -25,8 +27,9 @@ const EMPRENDIMIENTOS = [
 ]
 
 export default async function Home() {
-  const [noticias, { next, last }] = await Promise.all([
+  const [noticias, categorias, { next, last }] = await Promise.all([
     getNoticias(5),
+    getCategoriasSocios(),
     getJuventudMatches(),
   ])
 
@@ -44,6 +47,7 @@ export default async function Home() {
 
       <Manifiesto />
       <ActualidadAntoniana noticias={noticias} />
+      <HaceteSocio categorias={categorias} />
       <Cifras />
       <ProximoPartido next={next} last={last} />
       <Disciplinas />
@@ -84,8 +88,8 @@ export default async function Home() {
           </ul>
         </div>
         <div className="ed-visita-videos" data-rv>
-          <video src="/videos/video-1.mp4" autoPlay muted loop playsInline />
-          <video src="/videos/video-2.mp4" autoPlay muted loop playsInline />
+          <VideoVisible src="/videos/video-1.mp4" />
+          <VideoVisible src="/videos/video-2.mp4" />
         </div>
       </section>
 

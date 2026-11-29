@@ -68,6 +68,7 @@ export default function Header() {
           <button className="ed-btn ed-btn-sm" onClick={() => setModalAbierto(true)}>
             Contacto
           </button>
+          <Link href="/socios" className="ed-btn ed-btn-sm ed-btn-gold nav-socio">Hacete socio</Link>
         </nav>
 
         <button

@@ -35,6 +35,7 @@ export default function BienvenidaScroll() {
   const outroRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLSpanElement>(null)
   const countRef = useRef<HTMLSpanElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const total = ITEMS.length + 2 // intro + fotos + cierre
 
   useEffect(() => {
@@ -59,7 +60,6 @@ export default function BienvenidaScroll() {
         const tp = reduced ? (p > 0.22 ? 1 : 0) : clamp(p / 0.22)
         texto.style.opacity = String(1 - tp)
         texto.style.transform = `translateY(${-140 * tp}px) scale(${1 + 0.4 * tp})`
-        texto.style.filter = `blur(${14 * tp}px)`
         texto.style.pointerEvents = tp > 0.5 ? 'none' : 'auto'
 
         // Fotos: aparecen cada una en su ventana y desaparecen
@@ -79,6 +79,13 @@ export default function BienvenidaScroll() {
         outro.style.opacity = String(op)
         outro.style.transform = `translateY(${40 * (1 - op)}px)`
         outro.style.pointerEvents = op > 0.5 ? 'auto' : 'none'
+
+        // El video solo decodifica mientras el cierre es visible.
+        const v = videoRef.current
+        if (v) {
+          if (op > 0.02 && v.paused) v.play().catch(() => {})
+          else if (op <= 0.02 && !v.paused) v.pause()
+        }
 
         if (barRef.current) barRef.current.style.transform = `scaleX(${p})`
         if (countRef.current) {
@@ -129,16 +136,17 @@ export default function BienvenidaScroll() {
             data-end={item.end}
             data-rot={item.rot}
           >
-            <img src={item.src} alt={item.alt} />
+            <img src={item.src} alt={item.alt} decoding="async" />
           </figure>
         ))}
 
         {/* Cierre */}
         <div className="bienvenida-outro" ref={outroRef}>
           <video
+            ref={videoRef}
             className="outro-video"
             src="/videos/video-1.mp4"
-            autoPlay
+            preload="metadata"
             muted
             loop
             playsInline

@@ -265,7 +265,7 @@ header a {
   justify-content: center;
   text-align: center;
   padding: 0 20px;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .bienvenida-escudo {
@@ -321,7 +321,7 @@ header a {
   object-fit: cover;
   border-radius: 20px;
   border: 1px solid var(--borde);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
 }
 
 /* Posiciones desktop */
