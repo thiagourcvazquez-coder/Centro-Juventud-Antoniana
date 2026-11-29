@@ -15,7 +15,7 @@ export default function SponsorsOficiales() {
   return (
     <section className="sp" aria-labelledby="sponsors-titulo">
       <p className="ed-eyebrow sp-eyebrow">Sponsors oficiales</p>
-      <h2 id="sponsors-titulo" className="sp-titulo">Nos <span className="ed-serif ed-celeste">acompañan</span></h2>
+      <h2 id="sponsors-titulo" className="sp-titulo">Nos acompañan</h2>
       <ul className="sp-franja">
         {SPONSORS.map(s => (
           <li key={s.n}>
