@@ -10,6 +10,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
   const [cargando, setCargando] = useState(false)
+  const [verPass, setVerPass] = useState(false)
 
   async function login() {
     if (cargando) return
@@ -46,14 +47,29 @@ export default function AdminLoginPage() {
           onKeyDown={e => e.key === 'Enter' && login()}
         />
         <label>Contraseña</label>
-        <input
-          type="password"
-          placeholder="••••••••"
-          autoComplete="current-password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && login()}
-        />
+        <div className="pass-wrap">
+          <input
+            type={verPass ? 'text' : 'password'}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && login()}
+          />
+          <button
+            type="button"
+            className="pass-ojo"
+            aria-label={verPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={verPass}
+            onClick={() => setVerPass(v => !v)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {verPass && <path d="M4 4l16 16" />}
+            </svg>
+          </button>
+        </div>
         <button className="btn-login" onClick={login} disabled={cargando}>
           {cargando ? 'Ingresando' : 'Iniciar Sesión'}
         </button>
