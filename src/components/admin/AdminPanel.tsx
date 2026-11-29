@@ -290,7 +290,7 @@ function ClientesTab({
 
 /* ==================== NOTICIAS ==================== */
 
-const CATEGORIAS_NOTICIA = ['Institucional', 'Fútbol Profesional', 'Primera Local', 'Fútbol Femenino', 'Inferiores', 'Futsal', 'Polideportivo', 'Obras', 'Socios']
+const CATEGORIAS_NOTICIA = ['Institucional', 'Fútbol Profesional', 'Primera Local', 'Fútbol Femenino', 'Inferiores', 'Escuelita', 'Futsal', 'Polideportivo', 'Estadio', 'Obras', 'Socios']
 
 const FORM_NOTICIA = {
   titulo: '',
