@@ -83,7 +83,6 @@ export default function Disciplinas() {
           <Link href="/polideportivo" className="ed-disc-fin">
             <span className="ed-serif">Conocé el</span>
             <strong>polideportivo</strong>
-            <span aria-hidden>→</span>
           </Link>
         </div>
         <div className="ed-disc-bar" aria-hidden><span ref={barRef} /></div>

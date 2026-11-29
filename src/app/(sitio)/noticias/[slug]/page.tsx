@@ -22,7 +22,7 @@ export default async function NoticiaPage({ params }: Props) {
   return (
     <main className="pg">
       <article className="nt-art">
-        <Link href="/noticias" className="ed-link">← Noticias</Link>
+        <Link href="/noticias" className="ed-link">Volver a noticias</Link>
         <p className="nt-art-meta">
           <span className="nt-badge">{n.categoria}</span>
           <time dateTime={n.fecha_publicacion}>{fmtFecha(n.fecha_publicacion)}</time>

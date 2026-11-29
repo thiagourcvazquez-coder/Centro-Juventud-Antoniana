@@ -124,7 +124,7 @@ export default function BienvenidaScroll() {
           <p className="bienvenida-sub">
             El único santo del país. Un club, un barrio, una familia.
           </p>
-          <span className="bienvenida-hint">Deslizá para conocernos ↓</span>
+          <span className="bienvenida-hint">Deslizá para conocernos</span>
         </div>
 
         {/* Fotos dispersas */}

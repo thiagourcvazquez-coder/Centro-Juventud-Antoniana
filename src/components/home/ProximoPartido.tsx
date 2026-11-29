@@ -54,7 +54,7 @@ export default function ProximoPartido({ next, last }: { next: Match | null; las
           {vivo && m.minute ? ` · ${m.minute}'` : ''}
         </p>
         <Link href="/partidos" className="ed-link">
-          Fixture y posiciones <span aria-hidden>→</span>
+          Fixture y posiciones
         </Link>
       </div>
 
