@@ -267,9 +267,9 @@ button { font-family: inherit; }
   border: 1px solid var(--p-borde);
   border-radius: 18px;
   box-shadow: var(--p-sombra);
-  border-left: 4px solid var(--acento, var(--p-azul));
 }
-.stat-card .label { font-size: 13px; font-weight: 600; color: var(--p-suave); }
+.stat-card .label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--p-suave); }
+.stat-card .label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acento, var(--p-azul)); }
 .stat-card .value { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--p-texto); }
 .stat-verde { --acento: #10b981; }
 .stat-oro { --acento: #f59e0b; }
