@@ -3,15 +3,10 @@
 import { useState } from 'react'
 import ContactModal from '@/components/ContactModal'
 
-const GRUPOS = [
-  { titulo: 'Sponsor Técnico Oficial', marcas: [{ n: 'Fiume Sport', logo: '/images/sponsors/fiume.png' }] },
-  {
-    titulo: 'Main Sponsors',
-    marcas: [
-      { n: 'Cerveza Salta', logo: '/images/sponsors/cerveza-salta.png', oscuro: true },
-      { n: 'Banco Macro', logo: '/images/sponsors/macro.svg' },
-    ],
-  },
+const SPONSORS = [
+  { n: 'Fiume Sport', rol: 'Sponsor técnico oficial', logo: '/images/sponsors/fiume.png' },
+  { n: 'Cerveza Salta', rol: 'Main sponsor', logo: '/images/sponsors/cerveza-salta.png' },
+  { n: 'Banco Macro', rol: 'Main sponsor', logo: '/images/sponsors/macro.svg' },
 ]
 
 export default function SponsorsOficiales() {
@@ -19,21 +14,16 @@ export default function SponsorsOficiales() {
 
   return (
     <section className="sp" aria-labelledby="sponsors-titulo">
-      <p className="ed-eyebrow" id="sponsors-titulo">Sponsors oficiales</p>
-      <div className="sp-grupos">
-        {GRUPOS.map(g => (
-          <div key={g.titulo} className="sp-grupo">
-            <h3>{g.titulo}</h3>
-            <ul>
-              {g.marcas.map(m => (
-                <li key={m.n} className={'oscuro' in m ? 'sp-marca sp-oscuro' : 'sp-marca'}>
-                  <img src={m.logo} alt={m.n} />
-                </li>
-              ))}
-            </ul>
-          </div>
+      <p className="ed-eyebrow sp-eyebrow">Sponsors oficiales</p>
+      <h2 id="sponsors-titulo" className="sp-titulo">Nos <span className="ed-serif ed-celeste">acompañan</span></h2>
+      <ul className="sp-franja">
+        {SPONSORS.map(s => (
+          <li key={s.n}>
+            <img src={s.logo} alt={s.n} loading="lazy" />
+            <span>{s.rol}</span>
+          </li>
         ))}
-      </div>
+      </ul>
       <p className="sp-cta">
         ¿Querés publicitar en Juventud Antoniana?{' '}
         <button type="button" className="ed-link" onClick={() => setModal(true)}>

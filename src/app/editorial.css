@@ -789,15 +789,6 @@ body::before {
 .nt-art-img { width: 100%; border-radius: 8px; }
 .nt-art-cuerpo p { font-size: 17px; line-height: 1.75; color: var(--blanco-suave); margin-bottom: 18px; white-space: pre-line; }
 
-.sp { padding: 80px 6vw; border-top: 1px solid var(--borde); background: linear-gradient(180deg, var(--azul-marino-navy), rgba(60, 39, 19, 0.35)); }
-.sp-grupos { display: flex; flex-wrap: wrap; gap: 30px 60px; margin: 34px 0; }
-.sp-grupo h3 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--oro); margin-bottom: 14px; }
-.sp-grupo ul { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
-.sp-marca { display: flex; align-items: center; justify-content: center; width: 220px; height: 110px; padding: 18px 26px; background: var(--blanco); border-radius: 8px; }
-.sp-oscuro { background: var(--marron-antoniano); }
-.sp-marca img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.sp-cta { color: var(--gris); }
-.sp-cta .ed-link { background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; font-family: inherit; margin-left: 6px; }
 
 .so-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px; }
 .so-cat { background: var(--azul-marino-dark); border: 1px solid var(--borde); border-top: 3px solid var(--azul-electrico); border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
@@ -826,6 +817,24 @@ body::before {
   .nt-home-grid { grid-template-columns: 1fr; }
   .nt-fila { grid-template-columns: 120px 1fr; }
   .pg { padding-top: 110px; }
+}
+
+/* Sponsors: franja monocromo */
+.sp { padding: 90px 6vw; border-top: 1px solid var(--borde); text-align: center; }
+.sp-eyebrow { justify-content: center; }
+.sp-titulo { font-family: var(--display); font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; text-transform: uppercase; margin: 14px 0 50px; }
+.sp-titulo .ed-serif { text-transform: none; }
+.sp-franja { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1100px; margin: 0 auto 44px; border-block: 1px solid var(--linea); }
+.sp-franja li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 44px 24px; }
+.sp-franja li + li { border-left: 1px solid var(--linea); }
+.sp-franja img { height: 62px; max-width: 220px; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.75; transition: opacity 0.3s, transform 0.4s var(--ease); }
+.sp-franja li:hover img { opacity: 1; transform: scale(1.05); }
+.sp-franja span { font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--oro); }
+.sp-cta { color: var(--gris); }
+.sp-cta .ed-link { background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; font-family: inherit; margin-left: 6px; }
+@media (max-width: 700px) {
+  .sp-franja { grid-template-columns: 1fr; }
+  .sp-franja li + li { border-left: 0; border-top: 1px solid var(--linea); }
 }
 
 /* Hacete socio (home) */
