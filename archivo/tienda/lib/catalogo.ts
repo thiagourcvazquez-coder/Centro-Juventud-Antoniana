@@ -32,6 +32,10 @@ const FICHAS: [RegExp, Ficha][] = [
 const norm = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
+// Visor 3D desactivado temporalmente hasta pulir los modelos.
+// Para reactivarlo: poner en true (reaparecen badge y visor en la tienda).
+const MOSTRAR_3D = false
+
 const porHandle = new Map(catalogo.map(c => [c.handle, c]))
 
 export type DatosProducto = {
@@ -60,6 +64,6 @@ export function datosProducto(p: {
   return {
     imagen,
     fotos: fotos.length ? fotos : propia ? [propia] : [],
-    modelo: ficha?.modelo ?? (p.modelo_3d?.trim() || null),
+    modelo: MOSTRAR_3D ? ficha?.modelo ?? (p.modelo_3d?.trim() || null) : null,
   }
 }

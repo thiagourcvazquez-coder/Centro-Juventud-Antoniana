@@ -1,5 +1,6 @@
 import { getStatsData } from '@/lib/stats'
 import PartidosView from '@/components/partidos/PartidosView'
+import BotonEntradas from '@/components/BotonEntradas'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,5 +11,10 @@ export const metadata = {
 
 export default async function PartidosPage() {
   const data = await getStatsData()
-  return <PartidosView data={data} />
+  return (
+    <>
+      <BotonEntradas />
+      <PartidosView data={data} />
+    </>
+  )
 }

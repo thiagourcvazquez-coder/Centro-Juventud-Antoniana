@@ -1,7 +1,7 @@
 :root {
-  --azul: #020617;
-  --azul-med: #0b1633;
-  --azul-claro: #38bdf8;
+  --azul: #082337;
+  --azul-med: #0c3553;
+  --azul-claro: #2962FF;
   --blanco: #f0f6ff;
   --gris: #8ba3c7;
   --rojo: #f87171;
@@ -130,7 +130,7 @@ body {
 
 .login-box input:focus {
   border-color: var(--azul-claro);
-  background: rgba(56, 189, 248, 0.05);
+  background: rgba(41, 98, 255, 0.05);
 }
 
 .btn-login {
@@ -239,8 +239,8 @@ body {
 .nav-item:hover { color: var(--blanco); background: rgba(255, 255, 255, 0.04); }
 
 .nav-item.active {
-  background: rgba(56, 189, 248, 0.1);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(41, 98, 255, 0.1);
+  border-color: rgba(41, 98, 255, 0.35);
   color: var(--azul-claro);
 }
 
@@ -382,7 +382,7 @@ body {
 
 .search-input:focus {
   border-color: var(--azul-claro);
-  background: rgba(56, 189, 248, 0.05);
+  background: rgba(41, 98, 255, 0.05);
 }
 .search-input::placeholder { color: var(--gris); }
 
@@ -422,7 +422,7 @@ tbody tr {
   transition: background 0.2s;
 }
 
-tbody tr:hover { background: rgba(56, 189, 248, 0.05); }
+tbody tr:hover { background: rgba(41, 98, 255, 0.05); }
 
 tbody td {
   padding: 15px 18px;
@@ -443,8 +443,8 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
   border: 1px solid transparent;
 }
 
-.badge-tarjeta     { background: rgba(129, 140, 248, 0.14); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.3); }
-.badge-mercadopago { background: rgba(56, 189, 248, 0.14);  color: var(--azul-claro); border-color: rgba(56, 189, 248, 0.3); }
+.badge-tarjeta     { background: rgba(161, 122, 74, 0.14); color: #d9b98a; border-color: rgba(161, 122, 74, 0.3); }
+.badge-mercadopago { background: rgba(41, 98, 255, 0.14);  color: var(--azul-claro); border-color: rgba(41, 98, 255, 0.3); }
 .badge-efectivo    { background: rgba(52, 211, 153, 0.14);  color: var(--verde); border-color: rgba(52, 211, 153, 0.3); }
 .badge-activo      { background: rgba(52, 211, 153, 0.14);  color: var(--verde); border-color: rgba(52, 211, 153, 0.3); }
 .badge-inactivo    { background: rgba(248, 113, 113, 0.14); color: var(--rojo); border-color: rgba(248, 113, 113, 0.3); }
@@ -463,7 +463,7 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
   transition: all 0.25s;
 }
 
-.btn-edit         { color: var(--azul-claro); border-color: rgba(56, 189, 248, 0.35); }
+.btn-edit         { color: var(--azul-claro); border-color: rgba(41, 98, 255, 0.35); }
 .btn-edit:hover   { background: var(--azul-claro); color: var(--azul); }
 .btn-delete       { color: var(--rojo); border-color: rgba(248, 113, 113, 0.35); margin-left: 6px; }
 .btn-delete:hover { background: var(--rojo); color: var(--azul); }
@@ -483,7 +483,7 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.82);
+  background: rgba(8, 35, 55, 0.82);
   z-index: 1000;
   align-items: center;
   justify-content: center;
@@ -529,6 +529,7 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
 }
 
 .form-group input,
+.form-group textarea,
 .form-group select {
   width: 100%;
   padding: 12px 14px;
@@ -543,9 +544,10 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
 }
 
 .form-group input:focus,
+.form-group textarea:focus,
 .form-group select:focus {
   border-color: var(--azul-claro);
-  background: rgba(56, 189, 248, 0.05);
+  background: rgba(41, 98, 255, 0.05);
 }
 
 .form-group select option { background: var(--azul-med); }
@@ -613,7 +615,7 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
   transition: border-color 0.3s;
 }
 
-.stock-card:hover { border-color: rgba(56, 189, 248, 0.35); }
+.stock-card:hover { border-color: rgba(41, 98, 255, 0.35); }
 
 .stock-card-header {
   display: flex;
@@ -661,7 +663,7 @@ tbody td strong { font-family: var(--font-bebas, 'Bebas Neue', sans-serif); font
   bottom: 28px;
   right: 28px;
   background: var(--azul-med);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border: 1px solid rgba(41, 98, 255, 0.4);
   color: var(--blanco);
   padding: 14px 22px;
   border-radius: 4px;

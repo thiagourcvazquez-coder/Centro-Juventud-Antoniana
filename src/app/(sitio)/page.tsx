@@ -5,11 +5,12 @@ import Cifras from '@/components/home/Cifras'
 import ProximoPartido from '@/components/home/ProximoPartido'
 import Disciplinas from '@/components/home/Disciplinas'
 import Explora from '@/components/home/Explora'
-import TiendaTeaser from '@/components/home/TiendaTeaser'
-import { getProductos } from '@/lib/productos'
+import ActualidadAntoniana from '@/components/home/ActualidadAntoniana'
+import SponsorsOficiales from '@/components/home/SponsorsOficiales'
+import { getNoticias } from '@/lib/contenido'
 import { getJuventudMatches } from '@/lib/stats'
 
-// Partidos y catálogo se leen en cada request (resultados en vivo / stock).
+// Partidos y noticias se leen en cada request (resultados en vivo).
 export const dynamic = 'force-dynamic'
 
 const EMPRENDIMIENTOS = [
@@ -24,14 +25,15 @@ const EMPRENDIMIENTOS = [
 ]
 
 export default async function Home() {
-  const [productos, { next, last }] = await Promise.all([
-    getProductos(),
+  const [noticias, { next, last }] = await Promise.all([
+    getNoticias(5),
     getJuventudMatches(),
   ])
 
   return (
     <>
       <BienvenidaScroll />
+      <ActualidadAntoniana noticias={noticias} />
 
       <div className="ed-marquee" aria-hidden>
         <div className="ed-marquee-track">
@@ -45,7 +47,6 @@ export default async function Home() {
       <Cifras />
       <ProximoPartido next={next} last={last} />
       <Disciplinas />
-      <TiendaTeaser productos={productos} />
       <Explora />
 
       <section id="socios">
@@ -87,6 +88,8 @@ export default async function Home() {
           <video src="/videos/video-2.mp4" autoPlay muted loop playsInline />
         </div>
       </section>
+
+      <SponsorsOficiales />
     </>
   )
 }

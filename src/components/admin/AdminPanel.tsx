@@ -3,16 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { fmtPrecio } from '@/lib/constants'
-import type { Cliente, CodigoSocio, Producto, Venta } from '@/lib/types'
+import type { CategoriaSocio, Cliente, Noticia } from '@/lib/types'
 
-type Tab = 'ventas' | 'clientes' | 'stock' | 'codigos'
+type Tab = 'noticias' | 'socios' | 'clientes'
 
 const sb = createClient()
 
 export default function AdminPanel() {
   const router = useRouter()
-  const [tab, setTab] = useState<Tab>('ventas')
+  const [tab, setTab] = useState<Tab>('noticias')
   const [toast, setToast] = useState('')
   const [toastVisible, setToastVisible] = useState(false)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -44,10 +43,9 @@ export default function AdminPanel() {
         <nav className="sidebar-nav">
           {(
             [
-              ['ventas', '💳', 'Ventas'],
+              ['noticias', '📰', 'Noticias'],
+              ['socios', '🎟️', 'Socios'],
               ['clientes', '👥', 'Clientes'],
-              ['stock', '📦', 'Stock'],
-              ['codigos', '🎟️', 'Códigos'],
             ] as [Tab, string, string][]
           ).map(([key, icono, label]) => (
             <button
@@ -69,143 +67,14 @@ export default function AdminPanel() {
 
       {/* MAIN */}
       <main className="main">
-        {tab === 'ventas' && <VentasTab />}
+        {tab === 'noticias' && <NoticiasTab mostrarToast={mostrarToast} />}
+        {tab === 'socios' && <SociosTab mostrarToast={mostrarToast} />}
         {tab === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
-        {tab === 'stock' && <StockTab mostrarToast={mostrarToast} />}
-        {tab === 'codigos' && <CodigosTab mostrarToast={mostrarToast} />}
       </main>
 
       {/* TOAST */}
       <div id="toast" className={`toast${toastVisible ? ' show' : ''}`}>
         {toast}
-      </div>
-    </div>
-  )
-}
-
-/* ==================== VENTAS ==================== */
-
-function VentasTab() {
-  const [ventas, setVentas] = useState<Venta[] | null>(null)
-  const [busqueda, setBusqueda] = useState('')
-
-  const cargar = useCallback(async () => {
-    const { data } = await sb
-      .from('ventas')
-      .select('*')
-      .order('created_at', { ascending: false })
-    setVentas((data ?? []) as Venta[])
-  }, [])
-
-  useEffect(() => {
-    cargar()
-  }, [cargar])
-
-  const filtradas = (ventas ?? []).filter(
-    v =>
-      (v.nombre_cliente ?? '').toLowerCase().includes(busqueda.toLowerCase()) ||
-      (v.email_cliente ?? '').toLowerCase().includes(busqueda.toLowerCase()) ||
-      (v.dni_cliente ?? '').toLowerCase().includes(busqueda.toLowerCase()),
-  )
-
-  const total = (ventas ?? []).reduce((s, v) => s + Number(v.total), 0)
-  const conDescuento = (ventas ?? []).filter(v => v.descuento_socio).length
-  const tarjeta = (ventas ?? []).filter(v => v.metodo_pago === 'tarjeta').length
-  const mp = (ventas ?? []).filter(v => v.metodo_pago === 'mercadopago').length
-
-  return (
-    <div id="page-ventas" className="page active">
-      <div className="page-header">
-        <h1>Ventas</h1>
-      </div>
-      <div className="stats-grid" id="ventas-stats">
-        <div className="stat-card">
-          <div className="label">Total ventas</div>
-          <div className="value">{ventas?.length ?? 0}</div>
-        </div>
-        <div className="stat-card">
-          <div className="label">Recaudado</div>
-          <div className="value">${fmtPrecio(total)}</div>
-        </div>
-        <div className="stat-card">
-          <div className="label">Con descuento socio</div>
-          <div className="value">{conDescuento}</div>
-        </div>
-        <div className="stat-card">
-          <div className="label">Tarjeta / MP</div>
-          <div className="value">
-            {tarjeta} / {mp}
-          </div>
-        </div>
-      </div>
-      <div className="tabla-container">
-        <div className="table-toolbar">
-          <input
-            className="search-input"
-            placeholder="🔍 Buscar por cliente..."
-            value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-          />
-        </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Email</th>
-                <th>DNI</th>
-                <th>Teléfono</th>
-                <th>Total</th>
-                <th>Método</th>
-                <th>Socio</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ventas === null ? (
-                <tr className="loading-row">
-                  <td colSpan={8}>Cargando...</td>
-                </tr>
-              ) : filtradas.length === 0 ? (
-                <tr>
-                  <td colSpan={8}>
-                    <div className="empty-state">
-                      <div className="icon">💳</div>
-                      <p>Sin ventas</p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                filtradas.map(v => (
-                  <tr key={v.id}>
-                    <td>
-                      {new Date(v.created_at).toLocaleDateString('es-AR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </td>
-                    <td>{v.nombre_cliente || 'Anónimo'}</td>
-                    <td>{v.email_cliente || '—'}</td>
-                    <td>{v.dni_cliente || '—'}</td>
-                    <td>{v.tel_cliente || '—'}</td>
-                    <td>
-                      <strong>${fmtPrecio(Number(v.total))}</strong>
-                    </td>
-                    <td>
-                      <span className={`badge badge-${v.metodo_pago}`}>
-                        {v.metodo_pago}
-                      </span>
-                    </td>
-                    <td>{v.descuento_socio ? '✅' : '—'}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   )
@@ -418,41 +287,43 @@ function ClientesTab({
   )
 }
 
-/* ==================== STOCK ==================== */
 
-const TALLES_ADMIN = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const
+/* ==================== NOTICIAS ==================== */
 
-const FORM_PROD_INICIAL = {
-  nombre: '',
-  precio: '',
-  tieneTalle: 'true',
-  imagen: '',
-  modelo3d: '',
-  xs: '0',
-  s: '0',
-  m: '0',
-  l: '0',
-  xl: '0',
-  xxl: '0',
-  sinTalle: '0',
+const CATEGORIAS_NOTICIA = ['Institucional', 'Fútbol Profesional', 'Primera Local', 'Fútbol Femenino', 'Inferiores', 'Futsal', 'Polideportivo', 'Obras', 'Socios']
+
+const FORM_NOTICIA = {
+  titulo: '',
+  slug: '',
+  bajada: '',
+  contenido: '',
+  imagen_url: '',
+  categoria: 'Institucional',
+  destacada: false,
+  publicada: true,
 }
 
-function StockTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
-  const [productos, setProductos] = useState<Producto[] | null>(null)
+const slugify = (t: string) =>
+  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90)
+
+function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
+  const [noticias, setNoticias] = useState<Noticia[] | null>(null)
   const [modalAbierto, setModalAbierto] = useState(false)
-  const [editando, setEditando] = useState<Producto | null>(null)
-  const [form, setForm] = useState(FORM_PROD_INICIAL)
+  const [editando, setEditando] = useState<Noticia | null>(null)
+  const [form, setForm] = useState(FORM_NOTICIA)
+  const [subiendo, setSubiendo] = useState(false)
 
   const cargar = useCallback(async () => {
     const { data, error } = await sb
-      .from('productos')
+      .from('noticias')
       .select('*')
-      .order('nombre')
+      .order('fecha_publicacion', { ascending: false })
     if (error) {
-      mostrarToast('Error cargando stock')
+      mostrarToast('Error cargando noticias')
       return
     }
-    setProductos((data ?? []) as Producto[])
+    setNoticias((data ?? []) as Noticia[])
   }, [mostrarToast])
 
   useEffect(() => {
@@ -461,312 +332,88 @@ function StockTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
 
   function abrirNuevo() {
     setEditando(null)
-    setForm(FORM_PROD_INICIAL)
+    setForm(FORM_NOTICIA)
     setModalAbierto(true)
   }
 
-  function abrirEditar(p: Producto) {
-    setEditando(p)
+  function abrirEditar(n: Noticia) {
+    setEditando(n)
     setForm({
-      nombre: p.nombre,
-      precio: String(p.precio_base),
-      tieneTalle: String(p.tiene_talle),
-      imagen: p.imagen_url ?? '',
-      modelo3d: p.modelo_3d ?? '',
-      xs: String(p.stock_xs ?? 0),
-      s: String(p.stock_s ?? 0),
-      m: String(p.stock_m ?? 0),
-      l: String(p.stock_l ?? 0),
-      xl: String(p.stock_xl ?? 0),
-      xxl: String(p.stock_xxl ?? 0),
-      sinTalle: String(p.stock_sin_talle ?? 0),
+      titulo: n.titulo,
+      slug: n.slug,
+      bajada: n.bajada ?? '',
+      contenido: n.contenido,
+      imagen_url: n.imagen_url ?? '',
+      categoria: n.categoria,
+      destacada: n.destacada,
+      publicada: n.publicada,
     })
     setModalAbierto(true)
   }
 
-  async function guardar() {
-    const nombre = form.nombre.trim()
-    const precio = Number(form.precio)
-    if (!nombre || !precio) {
-      mostrarToast('Nombre y precio son obligatorios')
+  async function subirImagen(file: File) {
+    setSubiendo(true)
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+    const path = `${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, '')) || 'imagen'}.${ext}`
+    const { error } = await sb.storage.from('noticias').upload(path, file, { contentType: file.type })
+    setSubiendo(false)
+    if (error) {
+      mostrarToast('Error subiendo imagen')
       return
     }
-    const tieneTalle = form.tieneTalle === 'true'
+    const { data } = sb.storage.from('noticias').getPublicUrl(path)
+    setForm(f => ({ ...f, imagen_url: data.publicUrl }))
+    mostrarToast('✅ Imagen subida')
+  }
+
+  async function guardar() {
+    const titulo = form.titulo.trim()
+    const contenido = form.contenido.trim()
+    const slug = slugify(form.slug.trim() || titulo)
+    if (!titulo || !contenido || !slug) {
+      mostrarToast('Título y contenido son obligatorios')
+      return
+    }
     const payload = {
-      nombre,
-      precio_base: precio,
-      tiene_talle: tieneTalle,
-      imagen_url: form.imagen.trim() || null,
-      modelo_3d: form.modelo3d.trim() || null,
-      stock_xs: tieneTalle ? Number(form.xs) : 0,
-      stock_s: tieneTalle ? Number(form.s) : 0,
-      stock_m: tieneTalle ? Number(form.m) : 0,
-      stock_l: tieneTalle ? Number(form.l) : 0,
-      stock_xl: tieneTalle ? Number(form.xl) : 0,
-      stock_xxl: tieneTalle ? Number(form.xxl) : 0,
-      stock_sin_talle: tieneTalle ? 0 : Number(form.sinTalle),
+      titulo,
+      slug,
+      bajada: form.bajada.trim() || null,
+      contenido,
+      imagen_url: form.imagen_url.trim() || null,
+      categoria: form.categoria,
+      destacada: form.destacada,
+      publicada: form.publicada,
+      updated_at: new Date().toISOString(),
     }
     const { error } = editando
-      ? await sb.from('productos').update(payload).eq('id', editando.id)
-      : await sb.from('productos').insert(payload)
-
+      ? await sb.from('noticias').update(payload).eq('id', editando.id)
+      : await sb.from('noticias').insert(payload)
     if (error) {
-      mostrarToast(editando ? 'Error al actualizar' : 'Error al crear producto')
+      mostrarToast(error.code === '23505' ? 'Ya existe una noticia con ese slug' : 'Error al guardar')
       return
     }
-    mostrarToast(editando ? '✅ Producto actualizado' : '✅ Producto creado')
+    mostrarToast(editando ? '✅ Noticia actualizada' : '✅ Noticia creada')
     setModalAbierto(false)
     cargar()
   }
 
   async function eliminar(id: string) {
-    if (!confirm('¿Eliminar este producto?')) return
-    const { error } = await sb.from('productos').delete().eq('id', id)
+    if (!confirm('¿Eliminar esta noticia?')) return
+    const { error } = await sb.from('noticias').delete().eq('id', id)
     if (error) {
       mostrarToast('Error al eliminar')
       return
     }
-    mostrarToast('✅ Producto eliminado')
+    mostrarToast('✅ Noticia eliminada')
     cargar()
   }
 
-  const tieneTalle = form.tieneTalle === 'true'
-
   return (
-    <div id="page-stock" className="page active">
+    <div id="page-noticias" className="page active">
       <div className="page-header">
-        <h1>Stock</h1>
+        <h1>Noticias</h1>
         <button className="btn-add" onClick={abrirNuevo}>
-          + Nuevo Producto
-        </button>
-      </div>
-      <div id="stock-grid" className="stock-grid">
-        {productos === null ? (
-          <p style={{ color: 'var(--gris)' }}>Cargando...</p>
-        ) : productos.length === 0 ? (
-          <div className="empty-state">
-            <div className="icon">📦</div>
-            <p>Sin productos</p>
-          </div>
-        ) : (
-          productos.map(p => (
-            <div className="stock-card" key={p.id}>
-              <div className="stock-card-header">
-                <h3>{p.nombre}</h3>
-                <span className="precio">${fmtPrecio(Number(p.precio_base))}</span>
-              </div>
-              <div className="talles-stock">
-                {p.tiene_talle ? (
-                  TALLES_ADMIN.map(t => {
-                    const key = `stock_${t.toLowerCase()}` as keyof Producto
-                    const qty = Number(p[key] ?? 0)
-                    const cls = qty === 0 ? 'out' : qty <= 3 ? 'low' : ''
-                    return (
-                      <div className={`talle-chip ${cls}`} key={t}>
-                        <span className="talle-label">{t}</span>
-                        <span className="talle-qty">{qty}</span>
-                      </div>
-                    )
-                  })
-                ) : (
-                  <div className="talle-chip">
-                    <span className="talle-label">STOCK</span>
-                    <span className="talle-qty">{p.stock_sin_talle ?? 0}</span>
-                  </div>
-                )}
-              </div>
-              <div className="stock-card-actions">
-                <button
-                  className="btn-action btn-edit"
-                  onClick={() => abrirEditar(p)}
-                >
-                  Editar
-                </button>
-                <button
-                  className="btn-action btn-delete"
-                  onClick={() => eliminar(p.id)}
-                >
-                  Eliminar
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* MODAL PRODUCTO */}
-      <div
-        className={`modal-overlay${modalAbierto ? ' open' : ''}`}
-        onClick={e => {
-          if (e.target === e.currentTarget) setModalAbierto(false)
-        }}
-      >
-        <div className="modal-box">
-          <h3>{editando ? 'Editar Producto' : 'Nuevo Producto'}</h3>
-          <div className="form-group">
-            <label>Nombre</label>
-            <input
-              type="text"
-              placeholder="Nombre del producto"
-              value={form.nombre}
-              onChange={e => setForm({ ...form, nombre: e.target.value })}
-            />
-          </div>
-          <div className="form-group">
-            <label>Precio Base ($)</label>
-            <input
-              type="number"
-              placeholder="80500"
-              value={form.precio}
-              onChange={e => setForm({ ...form, precio: e.target.value })}
-            />
-          </div>
-          <div className="form-group">
-            <label>¿Tiene talles?</label>
-            <select
-              value={form.tieneTalle}
-              onChange={e => setForm({ ...form, tieneTalle: e.target.value })}
-            >
-              <option value="true">Sí</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-          {tieneTalle ? (
-            <div id="talles-inputs">
-              <div className="talles-grid">
-                {TALLES_ADMIN.map(t => {
-                  const campo = t.toLowerCase() as 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl'
-                  return (
-                    <div className="form-group" key={t}>
-                      <label>{t}</label>
-                      <input
-                        type="number"
-                        value={form[campo]}
-                        onChange={e =>
-                          setForm({ ...form, [campo]: e.target.value })
-                        }
-                      />
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          ) : (
-            <div id="sin-talle-input">
-              <div className="form-group">
-                <label>Stock</label>
-                <input
-                  type="number"
-                  value={form.sinTalle}
-                  onChange={e =>
-                    setForm({ ...form, sinTalle: e.target.value })
-                  }
-                />
-              </div>
-            </div>
-          )}
-          <div className="form-group">
-            <label>URL Imagen</label>
-            <input
-              type="text"
-              placeholder="images/producto.jpg"
-              value={form.imagen}
-              onChange={e => setForm({ ...form, imagen: e.target.value })}
-            />
-          </div>
-          <div className="form-group">
-            <label>Modelo 3D (.glb)</label>
-            <input
-              type="text"
-              placeholder="/modelos/camiseta.glb"
-              value={form.modelo3d}
-              onChange={e => setForm({ ...form, modelo3d: e.target.value })}
-            />
-          </div>
-          <div className="modal-actions">
-            <button className="btn-cancel" onClick={() => setModalAbierto(false)}>
-              Cancelar
-            </button>
-            <button className="btn-save" onClick={guardar}>
-              Guardar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ==================== CÓDIGOS SOCIO ==================== */
-
-function CodigosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
-  const [codigos, setCodigos] = useState<CodigoSocio[] | null>(null)
-  const [modalAbierto, setModalAbierto] = useState(false)
-  const [nuevoCodigo, setNuevoCodigo] = useState('')
-
-  const cargar = useCallback(async () => {
-    const { data, error } = await sb
-      .from('codigos_socio')
-      .select('*')
-      .order('created_at', { ascending: false })
-    if (error) {
-      mostrarToast('Error cargando códigos')
-      return
-    }
-    setCodigos((data ?? []) as CodigoSocio[])
-  }, [mostrarToast])
-
-  useEffect(() => {
-    cargar()
-  }, [cargar])
-
-  async function guardar() {
-    const codigo = nuevoCodigo.trim()
-    if (!codigo) {
-      mostrarToast('Ingresá un código')
-      return
-    }
-    const { error } = await sb.from('codigos_socio').insert({ codigo })
-    if (error) {
-      mostrarToast('Error al crear código (¿ya existe?)')
-      return
-    }
-    mostrarToast('✅ Código creado')
-    setModalAbierto(false)
-    setNuevoCodigo('')
-    cargar()
-  }
-
-  async function toggle(id: string, activo: boolean) {
-    const { error } = await sb
-      .from('codigos_socio')
-      .update({ activo: !activo })
-      .eq('id', id)
-    if (error) {
-      mostrarToast('Error al actualizar')
-      return
-    }
-    mostrarToast(`✅ Código ${!activo ? 'activado' : 'desactivado'}`)
-    cargar()
-  }
-
-  async function eliminar(id: string) {
-    if (!confirm('¿Eliminar este código?')) return
-    const { error } = await sb.from('codigos_socio').delete().eq('id', id)
-    if (error) {
-      mostrarToast('Error al eliminar')
-      return
-    }
-    mostrarToast('✅ Código eliminado')
-    cargar()
-  }
-
-  return (
-    <div id="page-codigos" className="page active">
-      <div className="page-header">
-        <h1>Códigos Socio</h1>
-        <button className="btn-add" onClick={() => setModalAbierto(true)}>
-          + Nuevo Código
+          + Nueva Noticia
         </button>
       </div>
       <div className="tabla-container">
@@ -774,51 +421,44 @@ function CodigosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
           <table>
             <thead>
               <tr>
-                <th>Código</th>
+                <th>Título</th>
+                <th>Categoría</th>
                 <th>Estado</th>
-                <th>Creado</th>
+                <th>Fecha</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {codigos === null ? (
+              {noticias === null ? (
                 <tr className="loading-row">
-                  <td colSpan={4}>Cargando...</td>
+                  <td colSpan={5}>Cargando...</td>
                 </tr>
-              ) : codigos.length === 0 ? (
+              ) : noticias.length === 0 ? (
                 <tr>
-                  <td colSpan={4}>
+                  <td colSpan={5}>
                     <div className="empty-state">
-                      <div className="icon">🎟️</div>
-                      <p>Sin códigos</p>
+                      <div className="icon">📰</div>
+                      <p>Sin noticias</p>
                     </div>
                   </td>
                 </tr>
               ) : (
-                codigos.map(c => (
-                  <tr key={c.id}>
+                noticias.map(n => (
+                  <tr key={n.id}>
+                    <td>{n.titulo}</td>
+                    <td>{n.categoria}</td>
                     <td>
-                      <strong>{c.codigo}</strong>
+                      <span className={`badge ${n.publicada ? 'badge-activo' : 'badge-inactivo'}`}>
+                        {n.publicada ? 'Publicada' : 'Borrador'}
+                      </span>{' '}
+                      {n.destacada && <span className="badge badge-tarjeta">Destacada</span>}
                     </td>
+                    <td>{new Date(n.fecha_publicacion).toLocaleDateString('es-AR')}</td>
                     <td>
-                      <span
-                        className={`badge badge-${c.activo ? 'activo' : 'inactivo'}`}
-                      >
-                        {c.activo ? 'Activo' : 'Inactivo'}
-                      </span>
-                    </td>
-                    <td>{new Date(c.created_at).toLocaleDateString('es-AR')}</td>
-                    <td>
-                      <button
-                        className="btn-action btn-edit"
-                        onClick={() => toggle(c.id, c.activo)}
-                      >
-                        {c.activo ? 'Desactivar' : 'Activar'}
+                      <button className="btn-action btn-edit" onClick={() => abrirEditar(n)}>
+                        Editar
                       </button>
-                      <button
-                        className="btn-action btn-delete"
-                        onClick={() => eliminar(c.id)}
-                      >
+                      <button className="btn-action btn-delete" onClick={() => eliminar(n.id)}>
                         Eliminar
                       </button>
                     </td>
@@ -830,23 +470,317 @@ function CodigosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
         </div>
       </div>
 
-      {/* MODAL CÓDIGO */}
+      {/* MODAL NOTICIA */}
       <div
         className={`modal-overlay${modalAbierto ? ' open' : ''}`}
         onClick={e => {
           if (e.target === e.currentTarget) setModalAbierto(false)
         }}
       >
-        <div className="modal-box">
-          <h3>Nuevo Código de Socio</h3>
+        <div className="modal-box" style={{ maxWidth: 680 }}>
+          <h3>{editando ? 'Editar Noticia' : 'Nueva Noticia'}</h3>
           <div className="form-group">
-            <label>Código</label>
+            <label>Título</label>
             <input
               type="text"
-              placeholder="Ej: Antoniano1916"
-              value={nuevoCodigo}
-              onChange={e => setNuevoCodigo(e.target.value)}
+              value={form.titulo}
+              onChange={e => setForm({ ...form, titulo: e.target.value })}
             />
+          </div>
+          <div className="form-group">
+            <label>Slug (URL)</label>
+            <input
+              type="text"
+              placeholder={slugify(form.titulo) || 'se-genera-del-titulo'}
+              value={form.slug}
+              onChange={e => setForm({ ...form, slug: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label>Bajada</label>
+            <input
+              type="text"
+              value={form.bajada}
+              onChange={e => setForm({ ...form, bajada: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label>Categoría</label>
+            <select
+              value={form.categoria}
+              onChange={e => setForm({ ...form, categoria: e.target.value })}
+            >
+              {CATEGORIAS_NOTICIA.map(c => <option key={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Imagen</label>
+            <input
+              type="file"
+              accept="image/*"
+              disabled={subiendo}
+              onChange={e => e.target.files?.[0] && subirImagen(e.target.files[0])}
+            />
+            <input
+              type="text"
+              placeholder="o pegá una URL de imagen"
+              style={{ marginTop: 8 }}
+              value={form.imagen_url}
+              onChange={e => setForm({ ...form, imagen_url: e.target.value })}
+            />
+            {form.imagen_url && (
+              <img src={form.imagen_url} alt="" style={{ marginTop: 8, maxHeight: 140, borderRadius: 4 }} />
+            )}
+          </div>
+          <div className="form-group">
+            <label>Contenido (separá párrafos con una línea en blanco)</label>
+            <textarea
+              rows={10}
+              value={form.contenido}
+              onChange={e => setForm({ ...form, contenido: e.target.value })}
+            />
+          </div>
+          <div className="form-group" style={{ display: 'flex', gap: 24 }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="checkbox"
+                style={{ width: 'auto' }}
+                checked={form.publicada}
+                onChange={e => setForm({ ...form, publicada: e.target.checked })}
+              />
+              Publicada
+            </label>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="checkbox"
+                style={{ width: 'auto' }}
+                checked={form.destacada}
+                onChange={e => setForm({ ...form, destacada: e.target.checked })}
+              />
+              Destacada
+            </label>
+          </div>
+          <div className="modal-actions">
+            <button className="btn-cancel" onClick={() => setModalAbierto(false)}>
+              Cancelar
+            </button>
+            <button className="btn-save" onClick={guardar} disabled={subiendo}>
+              Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ==================== SOCIOS ==================== */
+
+const FORM_CATEGORIA = { nombre: '', descripcion: '', precio: '0', beneficios: '', orden: '0', activa: true }
+
+function SociosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
+  const [categorias, setCategorias] = useState<CategoriaSocio[] | null>(null)
+  const [modalAbierto, setModalAbierto] = useState(false)
+  const [editando, setEditando] = useState<CategoriaSocio | null>(null)
+  const [form, setForm] = useState(FORM_CATEGORIA)
+
+  const cargar = useCallback(async () => {
+    const { data, error } = await sb
+      .from('categorias_socios')
+      .select('*')
+      .order('orden', { ascending: true })
+    if (error) {
+      mostrarToast('Error cargando categorías')
+      return
+    }
+    setCategorias((data ?? []) as CategoriaSocio[])
+  }, [mostrarToast])
+
+  useEffect(() => {
+    cargar()
+  }, [cargar])
+
+  function abrirNuevo() {
+    setEditando(null)
+    setForm({ ...FORM_CATEGORIA, orden: String((categorias?.length ?? 0) + 1) })
+    setModalAbierto(true)
+  }
+
+  function abrirEditar(c: CategoriaSocio) {
+    setEditando(c)
+    setForm({
+      nombre: c.nombre,
+      descripcion: c.descripcion ?? '',
+      precio: String(c.precio_mensual),
+      beneficios: c.beneficios.join('\n'),
+      orden: String(c.orden),
+      activa: c.activa,
+    })
+    setModalAbierto(true)
+  }
+
+  async function guardar() {
+    const nombre = form.nombre.trim()
+    const precio = Number(form.precio)
+    if (!nombre || !Number.isFinite(precio) || precio < 0) {
+      mostrarToast('Nombre y cuota válida son obligatorios')
+      return
+    }
+    const payload = {
+      nombre,
+      descripcion: form.descripcion.trim() || null,
+      precio_mensual: precio,
+      beneficios: form.beneficios.split('\n').map(b => b.trim()).filter(Boolean),
+      orden: Number(form.orden) || 0,
+      activa: form.activa,
+    }
+    const { error } = editando
+      ? await sb.from('categorias_socios').update(payload).eq('id', editando.id)
+      : await sb.from('categorias_socios').insert(payload)
+    if (error) {
+      mostrarToast('Error al guardar')
+      return
+    }
+    mostrarToast(editando ? '✅ Categoría actualizada' : '✅ Categoría creada')
+    setModalAbierto(false)
+    cargar()
+  }
+
+  async function eliminar(id: string) {
+    if (!confirm('¿Eliminar esta categoría?')) return
+    const { error } = await sb.from('categorias_socios').delete().eq('id', id)
+    if (error) {
+      mostrarToast('Error al eliminar')
+      return
+    }
+    mostrarToast('✅ Categoría eliminada')
+    cargar()
+  }
+
+  return (
+    <div id="page-socios" className="page active">
+      <div className="page-header">
+        <h1>Categorías de Socios</h1>
+        <button className="btn-add" onClick={abrirNuevo}>
+          + Nueva Categoría
+        </button>
+      </div>
+      <div className="tabla-container">
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Orden</th>
+                <th>Nombre</th>
+                <th>Cuota mensual</th>
+                <th>Beneficios</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categorias === null ? (
+                <tr className="loading-row">
+                  <td colSpan={6}>Cargando...</td>
+                </tr>
+              ) : categorias.length === 0 ? (
+                <tr>
+                  <td colSpan={6}>
+                    <div className="empty-state">
+                      <div className="icon">🎟️</div>
+                      <p>Sin categorías</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                categorias.map(c => (
+                  <tr key={c.id}>
+                    <td>{c.orden}</td>
+                    <td>{c.nombre}</td>
+                    <td>${Number(c.precio_mensual).toLocaleString('es-AR')}</td>
+                    <td>{c.beneficios.length}</td>
+                    <td>
+                      <span className={`badge ${c.activa ? 'badge-activo' : 'badge-inactivo'}`}>
+                        {c.activa ? 'Activa' : 'Oculta'}
+                      </span>
+                    </td>
+                    <td>
+                      <button className="btn-action btn-edit" onClick={() => abrirEditar(c)}>
+                        Editar
+                      </button>
+                      <button className="btn-action btn-delete" onClick={() => eliminar(c.id)}>
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* MODAL CATEGORÍA */}
+      <div
+        className={`modal-overlay${modalAbierto ? ' open' : ''}`}
+        onClick={e => {
+          if (e.target === e.currentTarget) setModalAbierto(false)
+        }}
+      >
+        <div className="modal-box" style={{ maxWidth: 600 }}>
+          <h3>{editando ? 'Editar Categoría' : 'Nueva Categoría'}</h3>
+          <div className="form-group">
+            <label>Nombre</label>
+            <input
+              type="text"
+              value={form.nombre}
+              onChange={e => setForm({ ...form, nombre: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label>Descripción</label>
+            <input
+              type="text"
+              value={form.descripcion}
+              onChange={e => setForm({ ...form, descripcion: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label>Cuota mensual ($)</label>
+            <input
+              type="number"
+              min="0"
+              step="100"
+              value={form.precio}
+              onChange={e => setForm({ ...form, precio: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label>Beneficios (uno por línea)</label>
+            <textarea
+              rows={6}
+              value={form.beneficios}
+              onChange={e => setForm({ ...form, beneficios: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label>Orden</label>
+            <input
+              type="number"
+              value={form.orden}
+              onChange={e => setForm({ ...form, orden: e.target.value })}
+            />
+          </div>
+          <div className="form-group">
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input
+                type="checkbox"
+                style={{ width: 'auto' }}
+                checked={form.activa}
+                onChange={e => setForm({ ...form, activa: e.target.checked })}
+              />
+              Visible en la web
+            </label>
           </div>
           <div className="modal-actions">
             <button className="btn-cancel" onClick={() => setModalAbierto(false)}>

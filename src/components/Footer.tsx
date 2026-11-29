@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { GLOBALFAN_TIENDA } from '@/lib/globalfan'
 
 const REDES = [
   { n: 'Instagram', h: 'https://www.instagram.com/cjaoficial/?hl=es' },
@@ -24,9 +25,11 @@ export default function Footer() {
         <div>
           <p className="ed-eyebrow">Navegá</p>
           <ul className="ed-footer-lista">
+            <li><Link href="/noticias">Noticias</Link></li>
+            <li><Link href="/socios">Socios</Link></li>
             <li><Link href="/historia">Historia</Link></li>
-            <li><Link href="/partidos">Partidos</Link></li>
-            <li><Link href="/tienda">Tienda</Link></li>
+            <li><Link href="/futbol/profesional">Fútbol</Link></li>
+            <li><a href={GLOBALFAN_TIENDA} target="_blank" rel="noopener noreferrer">Tienda del Santo <span aria-hidden>↗</span></a></li>
             <li><Link href="/polideportivo">Polideportivo</Link></li>
           </ul>
         </div>

@@ -3,20 +3,28 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import ContactModal from './ContactModal'
+import { GLOBALFAN_TIENDA } from '@/lib/globalfan'
+import { RAMAS_FUTBOL } from '@/lib/futbol'
 
-const LINKS = [
+type Item = { href: string; label: string; img: string; externo?: boolean; futbol?: boolean }
+
+const LINKS: Item[] = [
   { href: '/', label: 'Inicio', img: '/images/bienvenida/pistoia-1.jpg' },
-  { href: '/historia', label: 'Historia', img: '/images/plantel71.jpg' },
-  { href: '/partidos', label: 'Partidos', img: '/images/ascenso.jpg' },
-  { href: '/tienda', label: 'Tienda', img: '/images/tienda/camiseta-oficial-juventud-antoniana-t-2026/4.webp' },
+  { href: '/noticias', label: 'Noticias', img: '/images/hinchada-lerma.jpg' },
+  { href: '/futbol/profesional', label: 'Fútbol', img: '/images/ascenso.jpg', futbol: true },
+  { href: '/socios', label: 'Socios', img: '/images/bienvenida/banderas-pistoia.jpg' },
+  { href: GLOBALFAN_TIENDA, label: 'Tienda del Santo', img: '/images/tienda/camiseta-oficial-juventud-antoniana-t-2026/4.webp', externo: true },
   { href: '/polideportivo', label: 'Polideportivo', img: '/images/futsal2.jpg' },
-  { href: '/#socios', label: 'Socios', img: '/images/bienvenida/banderas-pistoia.jpg' },
+  { href: '/historia', label: 'Historia', img: '/images/plantel71.jpg' },
 ]
+
+const EXT = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 export default function Header() {
   const [menu, setMenu] = useState(false)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [activo, setActivo] = useState(0)
+  const [futbolAbierto, setFutbolAbierto] = useState(false)
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : ''
@@ -28,7 +36,7 @@ export default function Header() {
     }
   }, [menu])
 
-  const cerrar = () => setMenu(false)
+  const cerrar = () => { setMenu(false); setFutbolAbierto(false) }
 
   return (
     <>
@@ -39,11 +47,26 @@ export default function Header() {
         </Link>
 
         <nav className="nav-desk" aria-label="Principal">
-          {LINKS.slice(1).map(l => (
-            <Link key={l.href} href={l.href}>{l.label}</Link>
-          ))}
+          {LINKS.slice(1).map(l =>
+            l.futbol ? (
+              <div key={l.href} className="nav-drop">
+                <button type="button" className="nav-drop-btn" aria-haspopup="true">
+                  Fútbol <span aria-hidden>▾</span>
+                </button>
+                <div className="nav-drop-menu">
+                  {RAMAS_FUTBOL.map(r => (
+                    <Link key={r.slug} href={`/futbol/${r.slug}`}>{r.label}</Link>
+                  ))}
+                </div>
+              </div>
+            ) : l.externo ? (
+              <a key={l.href} href={l.href} {...EXT}>{l.label} <span aria-hidden>↗</span></a>
+            ) : (
+              <Link key={l.href} href={l.href}>{l.label}</Link>
+            ),
+          )}
           <button className="ed-btn ed-btn-sm" onClick={() => setModalAbierto(true)}>
-            Comunicate
+            Contacto
           </button>
         </nav>
 
@@ -60,20 +83,50 @@ export default function Header() {
 
       <div className={`menu-full${menu ? ' abierto' : ''}`} aria-hidden={!menu}>
         <ul>
-          {LINKS.map((l, i) => (
-            <li key={l.href} style={{ transitionDelay: menu ? `${120 + i * 55}ms` : '0ms' }}>
-              <Link
-                href={l.href}
-                onClick={cerrar}
-                onMouseEnter={() => setActivo(i)}
-                tabIndex={menu ? 0 : -1}
-                className={i === activo ? 'on' : ''}
-              >
+          {LINKS.map((l, i) => {
+            const props = {
+              onMouseEnter: () => setActivo(i),
+              tabIndex: menu ? 0 : -1,
+              className: i === activo ? 'on' : '',
+            }
+            const contenido = (
+              <>
                 <small>{String(i + 1).padStart(2, '0')}</small>
                 {l.label}
-              </Link>
-            </li>
-          ))}
+                {l.externo && <span aria-hidden> ↗</span>}
+                {l.futbol && <span aria-hidden>{futbolAbierto ? ' −' : ' +'}</span>}
+              </>
+            )
+            return (
+              <li key={l.href} style={{ transitionDelay: menu ? `${120 + i * 55}ms` : '0ms' }}>
+                {l.futbol ? (
+                  <>
+                    <a
+                      href={l.href}
+                      {...props}
+                      aria-expanded={futbolAbierto}
+                      onClick={e => { e.preventDefault(); setFutbolAbierto(v => !v) }}
+                    >
+                      {contenido}
+                    </a>
+                    {futbolAbierto && (
+                      <div className="menu-sub">
+                        {RAMAS_FUTBOL.map(r => (
+                          <Link key={r.slug} href={`/futbol/${r.slug}`} onClick={cerrar} tabIndex={menu ? 0 : -1}>
+                            {r.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : l.externo ? (
+                  <a href={l.href} {...EXT} {...props} onClick={cerrar}>{contenido}</a>
+                ) : (
+                  <Link href={l.href} {...props} onClick={cerrar}>{contenido}</Link>
+                )}
+              </li>
+            )
+          })}
         </ul>
         <div className="menu-prev" aria-hidden>
           {LINKS.map((l, i) => (
@@ -85,7 +138,7 @@ export default function Header() {
           tabIndex={menu ? 0 : -1}
           onClick={() => { cerrar(); setModalAbierto(true) }}
         >
-          Comunicate
+          Contacto
         </button>
       </div>
 

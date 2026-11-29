@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Match, Team } from '@/lib/stats'
 import { goleadores } from '@/lib/stats'
+import BotonEntradas from '@/components/BotonEntradas'
 
 const fecha = (iso: string | null) => {
   if (!iso) return { dia: 'A confirmar', hora: '' }
@@ -66,6 +67,7 @@ export default function ProximoPartido({ next, last }: { next: Match | null; las
         </div>
         <Lado team={m.away_team} score={m.away_score} mostrar={vivo || jugado} goles={goleadores(m, 'away')} />
       </div>
+      {!jugado && <BotonEntradas />}
     </section>
   )
 }
