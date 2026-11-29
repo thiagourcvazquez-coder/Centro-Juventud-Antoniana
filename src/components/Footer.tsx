@@ -17,7 +17,7 @@ export default function Footer() {
           <ul className="ed-footer-lista">
             {REDES.map(r => (
               <li key={r.n}>
-                <a href={r.h} target="_blank" rel="noreferrer">{r.n} <span aria-hidden>↗</span></a>
+                <a href={r.h} target="_blank" rel="noreferrer">{r.n}</a>
               </li>
             ))}
           </ul>
@@ -29,7 +29,7 @@ export default function Footer() {
             <li><Link href="/socios">Socios</Link></li>
             <li><Link href="/historia">Historia</Link></li>
             <li><Link href="/futbol/profesional">Fútbol</Link></li>
-            <li><a href={GLOBALFAN_TIENDA} target="_blank" rel="noopener noreferrer">Tienda del Santo <span aria-hidden>↗</span></a></li>
+            <li><a href={GLOBALFAN_TIENDA} target="_blank" rel="noopener noreferrer">Tienda del Santo</a></li>
             <li><Link href="/polideportivo">Polideportivo</Link></li>
           </ul>
         </div>

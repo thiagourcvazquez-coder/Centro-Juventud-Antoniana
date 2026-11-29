@@ -60,7 +60,7 @@ export default function Header() {
                 </div>
               </div>
             ) : l.externo ? (
-              <a key={l.href} href={l.href} {...EXT}>{l.label} <span aria-hidden>↗</span></a>
+              <a key={l.href} href={l.href} {...EXT}>{l.label}</a>
             ) : (
               <Link key={l.href} href={l.href}>{l.label}</Link>
             ),
@@ -93,7 +93,6 @@ export default function Header() {
               <>
                 <small>{String(i + 1).padStart(2, '0')}</small>
                 {l.label}
-                {l.externo && <span aria-hidden> ↗</span>}
                 {l.futbol && <span aria-hidden>{futbolAbierto ? ' −' : ' +'}</span>}
               </>
             )

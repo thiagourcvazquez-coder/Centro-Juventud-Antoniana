@@ -6,7 +6,7 @@ export default function BotonEntradas() {
   return (
     <div className="entradas-cta">
       <a href={GLOBALFAN_ENTRADAS} target="_blank" rel="noopener noreferrer" className="ed-btn ed-btn-gold">
-        Comprar entradas en Globalfan <span aria-hidden="true">↗</span>
+        Comprar entradas en Globalfan
       </a>
     </div>
   )

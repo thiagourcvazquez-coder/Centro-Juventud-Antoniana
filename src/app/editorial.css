@@ -782,11 +782,12 @@ body::before {
 .nt-art-cuerpo p { font-size: 17px; line-height: 1.75; color: var(--blanco-suave); margin-bottom: 18px; white-space: pre-line; }
 
 .sp { padding: 80px 6vw; border-top: 1px solid var(--borde); background: linear-gradient(180deg, var(--azul-marino-navy), rgba(60, 39, 19, 0.35)); }
-.sp-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; margin: 34px 0; }
+.sp-grupos { display: flex; flex-wrap: wrap; gap: 30px 60px; margin: 34px 0; }
 .sp-grupo h3 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--oro); margin-bottom: 14px; }
 .sp-grupo ul { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
-.sp-marca { padding: 14px 20px; border: 1px solid var(--bronce-antoniano); border-radius: 6px; font-weight: 700; color: var(--blanco); }
-.sp-grande { font-family: var(--display); font-weight: 400; font-size: 30px; letter-spacing: 0.04em; text-transform: uppercase; }
+.sp-marca { display: flex; align-items: center; justify-content: center; width: 220px; height: 110px; padding: 18px 26px; background: var(--blanco); border-radius: 8px; }
+.sp-oscuro { background: var(--marron-antoniano); }
+.sp-marca img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .sp-cta { color: var(--gris); }
 .sp-cta .ed-link { background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; font-family: inherit; margin-left: 6px; }
 

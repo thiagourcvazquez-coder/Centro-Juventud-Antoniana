@@ -21,7 +21,7 @@ const COMPARATIVA: [string, string, string][] = [
 function CtaGlobalfan() {
   return (
     <a href={GLOBALFAN_REGISTRO} target="_blank" rel="noopener noreferrer" className="ed-btn ed-btn-gold">
-      Asociate online en Globalfan <span aria-hidden="true">↗</span>
+      Asociate online en Globalfan
     </a>
   )
 }

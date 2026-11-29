@@ -3,11 +3,15 @@
 import { useState } from 'react'
 import ContactModal from '@/components/ContactModal'
 
-// shortcut: sponsors como texto; reemplazar por logos cuando marketing pase los archivos.
 const GRUPOS = [
-  { titulo: 'Sponsor Técnico Oficial', marcas: ['Fiume Sport'], grande: true },
-  { titulo: 'Main Sponsors', marcas: ['Cerveza Salta', 'Banco Macro'], grande: true },
-  { titulo: 'Sponsors Institucionales y Acompañantes', marcas: ['Comercios adheridos del club'], grande: false },
+  { titulo: 'Sponsor Técnico Oficial', marcas: [{ n: 'Fiume Sport', logo: '/images/sponsors/fiume.png' }] },
+  {
+    titulo: 'Main Sponsors',
+    marcas: [
+      { n: 'Cerveza Salta', logo: '/images/sponsors/cerveza-salta.png', oscuro: true },
+      { n: 'Banco Macro', logo: '/images/sponsors/macro.svg' },
+    ],
+  },
 ]
 
 export default function SponsorsOficiales() {
@@ -22,7 +26,9 @@ export default function SponsorsOficiales() {
             <h3>{g.titulo}</h3>
             <ul>
               {g.marcas.map(m => (
-                <li key={m} className={g.grande ? 'sp-marca sp-grande' : 'sp-marca'}>{m}</li>
+                <li key={m.n} className={'oscuro' in m ? 'sp-marca sp-oscuro' : 'sp-marca'}>
+                  <img src={m.logo} alt={m.n} />
+                </li>
               ))}
             </ul>
           </div>

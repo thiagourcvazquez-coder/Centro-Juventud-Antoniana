@@ -30,7 +30,6 @@ export default function Explora() {
                 <span className="ed-explora-n">{it.n}</span>
                 <span className="ed-explora-t">{it.titulo}</span>
                 <span className="ed-explora-s">{it.sub}</span>
-                <span className="ed-explora-flecha" aria-hidden>↗</span>
               </Link>
             </li>
           ))}
