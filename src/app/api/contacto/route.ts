@@ -9,6 +9,7 @@ import { asuntoEmail, htmlEmail, textoEmail } from '@/lib/emailConsulta'
 const Consulta = z.object({
   nombre: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(120),
+  telefono: z.string().trim().max(30).regex(/^[0-9+()\-\s]*$/).optional(),
   mensaje: z.string().trim().min(5).max(3000),
   asunto: z.string().trim().max(80).optional(),
   sitio: z.string().max(500).optional(), // campo trampa: los humanos no lo ven
@@ -75,7 +76,7 @@ export async function POST(req: Request) {
   const sb = createAdminClient()
   const { data, error } = await sb
     .from('consultas')
-    .insert({ nombre: c.nombre, email: c.email, mensaje: c.mensaje, asunto: c.asunto || null })
+    .insert({ nombre: c.nombre, email: c.email, telefono: c.telefono || null, mensaje: c.mensaje, asunto: c.asunto || null })
     .select('id')
     .single()
   if (error) {

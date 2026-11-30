@@ -844,6 +844,12 @@ function SociosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
 
 /* ==================== CONSULTAS ==================== */
 
+// shortcut: asume número argentino sin el 15; si viene con 15 el link puede fallar.
+const aWhatsApp = (tel: string) => {
+  const d = tel.replace(/[^0-9]/g, '')
+  return d.startsWith('54') ? d : `549${d.replace(/^0/, '')}`
+}
+
 function ConsultasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   const [consultas, setConsultas] = useState<Consulta[] | null>(null)
   const [abierta, setAbierta] = useState<string | null>(null)
@@ -909,6 +915,7 @@ function ConsultasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
                   <span className="consulta-quien">
                     <strong>{c.nombre}</strong>
                     <small>{c.email}</small>
+                    {c.telefono && <small>{c.telefono}</small>}
                   </span>
                   <span className="consulta-resumen">
                     {c.asunto && <span className="badge badge-cat">{c.asunto}</span>} {c.mensaje.slice(0, 90)}
@@ -924,6 +931,11 @@ function ConsultasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
                       <a className="btn-action btn-edit" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: tu consulta al Centro Juventud Antoniana')}`}>
                         Responder por email
                       </a>
+                      {c.telefono && (
+                        <a className="btn-action btn-edit" href={`https://wa.me/${aWhatsApp(c.telefono)}`} target="_blank" rel="noopener noreferrer">
+                          WhatsApp
+                        </a>
+                      )}
                       <button className="btn-action btn-edit" onClick={() => marcar(c, false)}>Marcar como no leída</button>
                       <button className="btn-action btn-delete" onClick={() => eliminar(c.id)}>Eliminar</button>
                       {!c.email_enviado && <span className="badge badge-inactivo">El email de aviso no salió</span>}

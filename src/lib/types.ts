@@ -36,6 +36,7 @@ export type Consulta = {
   id: string
   nombre: string
   email: string
+  telefono: string | null
   mensaje: string
   asunto: string | null
   email_enviado: boolean

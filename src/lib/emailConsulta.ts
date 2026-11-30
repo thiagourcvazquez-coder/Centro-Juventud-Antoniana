@@ -6,7 +6,7 @@ const SITIO = (process.env.NEXT_PUBLIC_SITE_URL || 'https://centro-juventud-anto
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-type Datos = { nombre: string; email: string; mensaje: string; asunto?: string }
+type Datos = { nombre: string; email: string; telefono?: string; mensaje: string; asunto?: string }
 
 export function asuntoEmail(c: Datos) {
   return `Nueva consulta${c.asunto ? ` de ${c.asunto}` : ''} - ${c.nombre}`
@@ -18,6 +18,7 @@ export function textoEmail(c: Datos) {
     '',
     `Nombre: ${c.nombre}`,
     `Email: ${c.email}`,
+    c.telefono ? `Teléfono: ${c.telefono}` : '',
     c.asunto ? `Asunto: ${c.asunto}` : '',
     '',
     c.mensaje,
@@ -50,6 +51,7 @@ export function htmlEmail(c: Datos) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       ${fila('Nombre', esc(c.nombre))}
       ${fila('Email', `<a href="mailto:${esc(c.email)}" style="color:#2962FF;text-decoration:none">${esc(c.email)}</a>`)}
+      ${c.telefono ? fila('Teléfono', `<a href="tel:${esc(c.telefono.replace(/[^0-9+]/g, ''))}" style="color:#2962FF;text-decoration:none">${esc(c.telefono)}</a>`) : ''}
       ${c.asunto ? fila('Asunto', esc(c.asunto)) : ''}
     </table>
     <div style="margin-top:20px;padding:18px 20px;background:#f4f7fb;border-radius:12px;font-size:15px;line-height:1.6;color:#0c3553">${esc(c.mensaje).replace(/\n/g, '<br>')}</div>

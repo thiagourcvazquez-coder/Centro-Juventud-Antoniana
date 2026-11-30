@@ -38,6 +38,7 @@ export default function ContactModal({
         body: JSON.stringify({
           nombre: datos.get('nombre'),
           email: datos.get('email'),
+          telefono: datos.get('telefono') || undefined,
           mensaje: datos.get('mensaje'),
           asunto,
           sitio: datos.get('sitio') || undefined,
@@ -73,6 +74,10 @@ export default function ContactModal({
           <label>
             Correo Electrónico
             <input type="email" name="email" placeholder="Tu correo electrónico" required maxLength={120} />
+          </label>
+          <label>
+            Teléfono <span className="opcional">(opcional)</span>
+            <input type="tel" name="telefono" placeholder="Ej: 387 1234567" maxLength={30} autoComplete="tel" inputMode="tel" />
           </label>
           <label>
             Mensaje
