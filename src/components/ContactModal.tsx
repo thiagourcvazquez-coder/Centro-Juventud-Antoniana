@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { useToast } from '@/context/ToastContext'
 
 export default function ContactModal({
@@ -12,10 +13,51 @@ export default function ContactModal({
   asunto?: string
 }) {
   const { mostrarToast } = useToast()
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState('')
+  const abiertoEn = useRef(0)
+
+  useEffect(() => {
+    if (abierto) {
+      abiertoEn.current = Date.now()
+      setError('')
+    }
+  }, [abierto])
+
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (enviando) return
+    const form = e.currentTarget
+    const datos = new FormData(form)
+    setEnviando(true)
+    setError('')
+    try {
+      const res = await fetch('/api/contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: datos.get('nombre'),
+          email: datos.get('email'),
+          mensaje: datos.get('mensaje'),
+          asunto,
+          sitio: datos.get('sitio') || undefined,
+          t: Date.now() - abiertoEn.current,
+        }),
+      })
+      const r = await res.json().catch(() => ({ ok: false }))
+      if (!r.ok) throw new Error(r.error || 'No pudimos enviar tu consulta. Probá de nuevo.')
+      form.reset()
+      mostrarToast('Mensaje enviado correctamente')
+      onCerrar()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No pudimos enviar tu consulta. Probá de nuevo.')
+    } finally {
+      setEnviando(false)
+    }
+  }
 
   return (
     <div
-      id="modal-contacto"
       className={`modal-overlay${abierto ? ' abierto' : ''}`}
       onClick={e => {
         if (e.target === e.currentTarget) onCerrar()
@@ -23,42 +65,24 @@ export default function ContactModal({
     >
       <div className="modal-box">
         <h2>{asunto ? `Contacto: ${asunto}` : '¡Contactate con nosotros!'}</h2>
-        <form
-          id="form-contacto"
-          action="https://formsubmit.co/thiagovazquezalm@gmail.com"
-          method="POST"
-          onSubmit={() => {
-            mostrarToast('Mensaje enviado correctamente')
-            onCerrar()
-          }}
-        >
-          <label htmlFor="contacto-nombre">Nombre</label>
-          <input
-            type="text"
-            id="contacto-nombre"
-            name="nombre"
-            placeholder="Tu nombre"
-            required
-          />
-          <label htmlFor="contacto-email">Correo Electrónico</label>
-          <input
-            type="email"
-            id="contacto-email"
-            name="email"
-            placeholder="Tu correo electrónico"
-            required
-          />
-          <label htmlFor="contacto-mensaje">Mensaje</label>
-          <textarea
-            id="contacto-mensaje"
-            name="mensaje"
-            placeholder="Escribí tu mensaje"
-            required
-          />
-          <input type="hidden" name="_captcha" value="false" />
-          {asunto && <input type="hidden" name="_subject" value={`Consulta web: ${asunto}`} />}
-          <button type="submit" className="btn-enviar">
-            Enviar
+        <form onSubmit={enviar}>
+          <label>
+            Nombre
+            <input type="text" name="nombre" placeholder="Tu nombre" required minLength={2} maxLength={80} />
+          </label>
+          <label>
+            Correo Electrónico
+            <input type="email" name="email" placeholder="Tu correo electrónico" required maxLength={120} />
+          </label>
+          <label>
+            Mensaje
+            <textarea name="mensaje" placeholder="Escribí tu mensaje" required minLength={5} maxLength={3000} />
+          </label>
+          {/* Campo trampa para bots: oculto para personas y lectores de pantalla */}
+          <input type="text" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" className="campo-trampa" />
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button type="submit" className="btn-enviar" disabled={enviando}>
+            {enviando ? 'Enviando' : 'Enviar'}
           </button>
         </form>
         <button className="btn-cerrar-modal" onClick={onCerrar}>

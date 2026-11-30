@@ -82,7 +82,7 @@ export default async function Home() {
             Horarios de <span className="ed-serif ed-celeste">secretaría</span>
           </h2>
           <ul className="ed-horarios">
-            <li><span>Lunes a viernes</span><b>9:00 — 18:00</b></li>
+            <li><span>Lunes a viernes</span><b>9:00 — 13:00 · 17:00 — 21:00</b></li>
             <li><span>Sábados</span><b>9:00 — 13:00</b></li>
             <li><span>Domingos</span><b className="ed-muted">Cerrado</b></li>
           </ul>

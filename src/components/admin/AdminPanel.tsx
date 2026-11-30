@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import type { CategoriaSocio, Cliente, Noticia } from '@/lib/types'
+import type { CategoriaSocio, Cliente, Consulta, Noticia } from '@/lib/types'
 
-type Tab = 'noticias' | 'socios' | 'clientes'
+type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes'
 
 const sb = createClient()
 
 const ICONOS = {
   noticias: <path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Zm13 4h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4" />,
   socios: <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5V8Zm11-2v12" />,
+  consultas: <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
   clientes: <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15 4.1a3 3 0 0 1 0 5.8" />,
   salir: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
 }
@@ -69,6 +70,7 @@ export default function AdminPanel() {
           {(
             [
               ['noticias', 'Noticias'],
+              ['consultas', 'Consultas'],
               ['socios', 'Socios'],
               ['clientes', 'Clientes'],
             ] as [Tab, string][]
@@ -97,6 +99,7 @@ export default function AdminPanel() {
       <main className="main">
         {tab === 'noticias' && <NoticiasTab mostrarToast={mostrarToast} />}
         {tab === 'socios' && <SociosTab mostrarToast={mostrarToast} />}
+        {tab === 'consultas' && <ConsultasTab mostrarToast={mostrarToast} />}
         {tab === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
       </main>
 
@@ -834,6 +837,103 @@ function SociosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* ==================== CONSULTAS ==================== */
+
+function ConsultasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
+  const [consultas, setConsultas] = useState<Consulta[] | null>(null)
+  const [abierta, setAbierta] = useState<string | null>(null)
+
+  const cargar = useCallback(async () => {
+    const { data, error } = await sb.from('consultas').select('*').order('created_at', { ascending: false })
+    if (error) {
+      mostrarToast('Error cargando consultas')
+      return
+    }
+    setConsultas((data ?? []) as Consulta[])
+  }, [mostrarToast])
+
+  useEffect(() => {
+    cargar()
+  }, [cargar])
+
+  async function marcar(c: Consulta, leida: boolean) {
+    const { error } = await sb.from('consultas').update({ leida }).eq('id', c.id)
+    if (error) return mostrarToast('Error al actualizar')
+    setConsultas(cs => (cs ?? []).map(x => (x.id === c.id ? { ...x, leida } : x)))
+  }
+
+  function abrir(c: Consulta) {
+    setAbierta(abierta === c.id ? null : c.id)
+    if (!c.leida) marcar(c, true)
+  }
+
+  async function eliminar(id: string) {
+    if (!confirm('¿Eliminar esta consulta?')) return
+    const { error } = await sb.from('consultas').delete().eq('id', id)
+    if (error) return mostrarToast('Error al eliminar')
+    mostrarToast('Consulta eliminada')
+    cargar()
+  }
+
+  const sinLeer = (consultas ?? []).filter(c => !c.leida).length
+
+  return (
+    <div id="page-consultas" className="page active">
+      <div className="page-header">
+        <div>
+          <h1>Consultas</h1>
+          <p className="page-sub">Mensajes del formulario de contacto de la web. También llegan por email.</p>
+        </div>
+      </div>
+      {consultas && (
+        <div className="stats-grid">
+          <div className="stat-card"><p className="label">Total</p><p className="value">{consultas.length}</p></div>
+          <div className="stat-card stat-oro"><p className="label">Sin leer</p><p className="value">{sinLeer}</p></div>
+        </div>
+      )}
+      <div className="tabla-container">
+        {consultas === null ? (
+          <p className="loading-row" style={{ padding: 40, textAlign: 'center' }}>Cargando</p>
+        ) : consultas.length === 0 ? (
+          <Vacio icono="consultas" texto="Todavía no llegaron consultas" />
+        ) : (
+          <ul className="consultas-lista">
+            {consultas.map(c => (
+              <li key={c.id} className={c.leida ? '' : 'nueva'}>
+                <button type="button" className="consulta-fila" onClick={() => abrir(c)} aria-expanded={abierta === c.id}>
+                  <span className="consulta-quien">
+                    <strong>{c.nombre}</strong>
+                    <small>{c.email}</small>
+                  </span>
+                  <span className="consulta-resumen">
+                    {c.asunto && <span className="badge badge-cat">{c.asunto}</span>} {c.mensaje.slice(0, 90)}
+                  </span>
+                  <span className="consulta-fecha">
+                    {new Date(c.created_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                </button>
+                {abierta === c.id && (
+                  <div className="consulta-detalle">
+                    <p>{c.mensaje}</p>
+                    <div className="consulta-acciones">
+                      <a className="btn-action btn-edit" href={`mailto:${c.email}?subject=${encodeURIComponent('Re: tu consulta al Centro Juventud Antoniana')}`}>
+                        Responder por email
+                      </a>
+                      <button className="btn-action btn-edit" onClick={() => marcar(c, false)}>Marcar como no leída</button>
+                      <button className="btn-action btn-delete" onClick={() => eliminar(c.id)}>Eliminar</button>
+                      {!c.email_enviado && <span className="badge badge-inactivo">El email de aviso no salió</span>}
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )

@@ -36,7 +36,7 @@ export default function Footer() {
         <div>
           <p className="ed-eyebrow">Secretaría</p>
           <ul className="ed-footer-lista ed-footer-chica">
-            <li>Lun a Vie · 9 a 18 hs</li>
+            <li>Lun a Vie · 9 a 13 y 17 a 21 hs</li>
             <li>Sábados · 9 a 13 hs</li>
           </ul>
         </div>

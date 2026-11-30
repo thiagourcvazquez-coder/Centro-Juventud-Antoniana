@@ -31,3 +31,14 @@ export type CategoriaSocio = {
   activa: boolean
   created_at: string
 }
+
+export type Consulta = {
+  id: string
+  nombre: string
+  email: string
+  mensaje: string
+  asunto: string | null
+  email_enviado: boolean
+  leida: boolean
+  created_at: string
+}

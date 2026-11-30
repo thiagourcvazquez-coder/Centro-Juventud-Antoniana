@@ -483,7 +483,7 @@
 }
 .ed-visita-col .ed-titulo { font-size: clamp(40px, 5.4vw, 80px); margin-bottom: 40px; }
 .ed-horarios { list-style: none; border-top: 1px solid var(--linea); }
-.ed-horarios li { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--linea); }
+.ed-horarios li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; text-align: right; padding: 20px 0; border-bottom: 1px solid var(--linea); }
 .ed-horarios span { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gris); }
 .ed-horarios b { font-family: var(--display); font-weight: 400; font-size: 34px; letter-spacing: 0.04em; }
 .ed-visita-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -902,3 +902,10 @@ body::before {
   .galeria-lb #lightbox-img { max-width: 94vw; }
   .glb-nav { top: auto; bottom: 96px; transform: none; width: 46px; height: 46px; }
 }
+
+/* Formulario de contacto */
+.modal-box form label { display: flex; flex-direction: column; gap: 8px; }
+.modal-box form label input, .modal-box form label textarea { text-transform: none; letter-spacing: normal; font-weight: 400; font-family: inherit; }
+.campo-trampa { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0; }
+.form-error { padding: 10px 14px; border-radius: 10px; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: #fca5a5; font-size: 14px; }
+.btn-enviar:disabled { opacity: 0.6; cursor: wait; }

@@ -606,3 +606,35 @@ tbody td strong { font-weight: 700; }
   .page-header h1 { font-size: 26px; }
   .modal-box { padding: 24px 20px; }
 }
+
+/* ---------- Consultas ---------- */
+.consultas-lista { list-style: none; }
+.consultas-lista li { border-bottom: 1px solid var(--p-borde); }
+.consultas-lista li:last-child { border-bottom: 0; }
+.consulta-fila {
+  display: grid;
+  grid-template-columns: 220px 1fr auto;
+  gap: 18px;
+  align-items: center;
+  width: 100%;
+  padding: 16px 20px;
+  border: 0;
+  background: none;
+  color: var(--p-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.consulta-fila:hover { background: #f8faff; }
+.consultas-lista li.nueva .consulta-fila { background: #f3f6ff; }
+.consultas-lista li.nueva strong::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--p-azul); vertical-align: middle; }
+.consulta-quien { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.consulta-quien small { color: var(--p-suave); font-size: 12px; overflow-wrap: anywhere; }
+.consulta-resumen { color: var(--p-suave); font-size: 14px; }
+.consulta-fecha { color: var(--p-suave); font-size: 12px; white-space: nowrap; }
+.consulta-detalle { padding: 0 20px 20px; }
+.consulta-detalle p { white-space: pre-line; line-height: 1.6; padding: 16px 18px; background: #f7f9fc; border-radius: 12px; margin-bottom: 14px; }
+.consulta-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.consulta-acciones .btn-delete { margin-left: 0; }
+.consulta-acciones a { text-decoration: none; }
+@media (max-width: 900px) { .consulta-fila { grid-template-columns: 1fr; gap: 6px; } }
