@@ -798,8 +798,8 @@ body::before {
 
 
 .so-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px; }
-.so-cat { display: flex; flex-direction: column; gap: 14px; padding-bottom: 26px; background: #ffffff; color: #0c2236; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
-.so-cat-top { padding: 24px 26px 22px; background: linear-gradient(135deg, #0c3553, #082337); }
+.so-cat { display: flex; flex-direction: column; gap: 14px; padding-bottom: 26px; background: #ffffff; color: #0c2236; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.so-cat-top { padding: 24px 26px 22px; margin-bottom: 8px; background: linear-gradient(135deg, #2962FF, #1e4bd8); }
 .so-cat h2 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: var(--blanco); text-transform: uppercase; }
 .so-precio { padding: 0 26px; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: #0c2236; }
 .so-precio small { font-size: 15px; font-weight: 600; letter-spacing: 0; color: #5d7186; }
