@@ -10,7 +10,7 @@ const Consulta = z.object({
   email: z.string().trim().email().max(120),
   mensaje: z.string().trim().min(5).max(3000),
   asunto: z.string().trim().max(80).optional(),
-  sitio: z.string().max(0).optional(), // campo trampa: los humanos no lo ven
+  sitio: z.string().max(500).optional(), // campo trampa: los humanos no lo ven
   t: z.number().int().optional(), // ms desde que se abrió el formulario
 })
 
