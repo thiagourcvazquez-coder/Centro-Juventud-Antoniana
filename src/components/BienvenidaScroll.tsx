@@ -14,13 +14,13 @@ type Item = {
 }
 
 const ITEMS: Item[] = [
-  { clase: 'bi-1', src: '/images/bienvenida/pistoia-1.jpg',              alt: 'El Santuario renovado',        rot: -2.5, start: 0.10, end: 0.19 },
+  { clase: 'bi-1', src: '/images/bienvenida/fray-tribuna-dia.jpg',       alt: 'El Fray Honorato Pistoia de día',        rot: -2.5, start: 0.10, end: 0.19 },
   { clase: 'bi-7', src: '/images/ascenso.jpg',                           alt: 'Festejos del Santo',           rot: 2,    start: 0.16, end: 0.25 },
   { clase: 'bi-2', src: '/images/nacional.jpg',                          alt: 'El Nacional de clubes',        rot: -1,   start: 0.22, end: 0.32 },
   { clase: 'bi-8', src: '/images/final.jpg',                             alt: 'La final del Nacional',        rot: 2.5,  start: 0.54, end: 0.63 },
-  { clase: 'bi-9', src: '/images/bienvenida/cancha-cja.jpg',             alt: 'La cancha con las siglas CJA', rot: -1.5, start: 0.58, end: 0.66 },
-  { clase: 'bi-3', src: '/images/bienvenida/tribuna-1791654775571.jpg',  alt: 'Las tribunas del Pistoia',     rot: 1.5,  start: 0.64, end: 0.72 },
-  { clase: 'bi-4', src: '/images/bienvenida/banderas-pistoia.jpg',       alt: 'Banderas en el Fray Honorato Pistoia', rot: -2.5, start: 0.68, end: 0.75 },
+  { clase: 'bi-9', src: '/images/bienvenida/fray-campo.jpg',             alt: 'El campo de juego del Fray', rot: -1.5, start: 0.58, end: 0.66 },
+  { clase: 'bi-3', src: '/images/bienvenida/fray-noche-popular.jpg',     alt: 'La popular de noche en el Pistoia',     rot: 1.5,  start: 0.64, end: 0.72 },
+  { clase: 'bi-4', src: '/images/bienvenida/fray-somos-seremos.jpg',     alt: 'Somos y seremos la 1 en el Fray Honorato Pistoia', rot: -2.5, start: 0.68, end: 0.75 },
   { clase: 'bi-5', src: '/images/plantel71.jpg',                         alt: 'Plantel histórico de 1971',    rot: 2,    start: 0.72, end: 0.78, bnw: true },
   { clase: 'bi-6', src: '/images/bienvenida/mural-80a9abefeea72f8f.webp', alt: 'Mural de la calle Catamarca',            rot: -1.5, start: 0.75, end: 0.81 },
 ]
@@ -122,7 +122,7 @@ export default function BienvenidaScroll() {
             <span className="hero-accent">Juventud Antoniana</span>
           </h2>
           <p className="bienvenida-sub">
-            El único santo del país. Un club, un barrio, una familia.
+            El único santo del país. Un club, una familia.
           </p>
           <span className="bienvenida-hint">Deslizá para conocernos</span>
         </div>

@@ -6,7 +6,6 @@ import Link from 'next/link'
 const DISCIPLINAS = [
   { nombre: 'Fútbol', tag: 'Federal A', img: '/images/futbol.jpg' },
   { nombre: 'Futsal', tag: 'Salón', img: '/images/futsal.jpg' },
-  { nombre: 'Handball', tag: 'Cancha techada', img: '/images/handball.jpg' },
   { nombre: 'Hockey', tag: 'Sobre césped', img: '/images/hockey1.jpg' },
   { nombre: 'Vóley', tag: 'Formativo', img: '/images/voley1.jpg' },
   { nombre: 'Femenino', tag: 'Tres colores', img: '/images/femenino.webp' },

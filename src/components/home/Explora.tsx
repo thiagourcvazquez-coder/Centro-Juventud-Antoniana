@@ -6,7 +6,7 @@ import Link from 'next/link'
 const ITEMS = [
   { n: '01', titulo: 'Historia', sub: 'Desde 1916', href: '/historia', img: '/images/plantel71.jpg' },
   { n: '02', titulo: 'Partidos', sub: 'Fixture · tablas · fases', href: '/partidos', img: '/images/ascenso.jpg' },
-  { n: '03', titulo: 'Socios', sub: 'Categorías y beneficios', href: '/socios', img: '/images/bienvenida/banderas-pistoia.jpg' },
+  { n: '03', titulo: 'Socios', sub: 'Categorías y beneficios', href: '/socios', img: '/images/bienvenida/fray-somos-seremos.jpg' },
   { n: '04', titulo: 'Polideportivo', sub: 'Siete disciplinas', href: '/polideportivo', img: '/images/futsal2.jpg' },
 ]
 

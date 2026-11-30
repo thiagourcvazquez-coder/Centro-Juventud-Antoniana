@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 
 // Las palabras marcadas con * salen en serif itálica celeste.
 const TEXTO =
-  'Desde *1916* el Santo late en *tres colores*. Un club de barrio que llegó al *Nacional*, fue dos veces *campeón del Argentino A* y cada domingo hace temblar el *Fray Honorato Pistoia*.'
+  'Desde *1916* el Santo late en *tres colores*. Un club que llegó al *Nacional*, fue dos veces *campeón del Argentino A* y cada domingo hace temblar el *Fray Honorato Pistoia*.'
 
 const PALABRAS = TEXTO.split(' ').map(p => {
   const marcada = /\*/.test(p)

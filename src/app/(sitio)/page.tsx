@@ -40,7 +40,7 @@ export default async function Home() {
       <div className="ed-marquee" aria-hidden>
         <div className="ed-marquee-track">
           {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i}>Tres colores <em>una pasión</em> <b>✦</b></span>
+            <span key={i}>S/mplemente <em>Ún/co</em> <b>✦</b></span>
           ))}
         </div>
       </div>

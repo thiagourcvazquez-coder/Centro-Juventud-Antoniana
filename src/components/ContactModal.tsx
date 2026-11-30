@@ -5,9 +5,11 @@ import { useToast } from '@/context/ToastContext'
 export default function ContactModal({
   abierto,
   onCerrar,
+  asunto,
 }: {
   abierto: boolean
   onCerrar: () => void
+  asunto?: string
 }) {
   const { mostrarToast } = useToast()
 
@@ -20,7 +22,7 @@ export default function ContactModal({
       }}
     >
       <div className="modal-box">
-        <h2>¡Contactate con nosotros!</h2>
+        <h2>{asunto ? `Contacto: ${asunto}` : '¡Contactate con nosotros!'}</h2>
         <form
           id="form-contacto"
           action="https://formsubmit.co/thiagovazquezalm@gmail.com"
@@ -54,6 +56,7 @@ export default function ContactModal({
             required
           />
           <input type="hidden" name="_captcha" value="false" />
+          {asunto && <input type="hidden" name="_subject" value={`Consulta web: ${asunto}`} />}
           <button type="submit" className="btn-enviar">
             Enviar
           </button>

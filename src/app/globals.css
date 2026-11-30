@@ -11,7 +11,7 @@
   --azul-marino-navy: #082337;     /* Fondo de página principal */
   --marron-antoniano: #3c2713;     /* Marrón histórico */
   --bronce-antoniano: #a17a4a;     /* Tono intermedio */
-  --oro: #fbbf24;                  /* Dorado institucional */
+  --oro: #c8a174;                  /* Marrón clarito (reemplaza al dorado) */
   --blanco: #ffffff;
   --blanco-suave: #f0f6ff;
 
@@ -33,7 +33,7 @@
   /* Gradientes institucionales */
   --grad-seccion: linear-gradient(135deg, #0c3553 0%, #082337 100%);
   --grad-identidad: linear-gradient(135deg, #0c3553 0%, #2962FF 50%, #3c2713 100%);
-  --grad-acento: linear-gradient(90deg, #2962FF 0%, #fbbf24 100%);
+  --grad-acento: linear-gradient(90deg, #2962FF 0%, #c8a174 100%);
 }
 
 * {
@@ -1099,8 +1099,8 @@ header a {
 }
 
 .p-match-juv {
-  border-color: rgba(251, 191, 36, 0.4);
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(14, 29, 63, 0.5));
+  border-color: rgba(200, 161, 116, 0.4);
+  background: linear-gradient(135deg, rgba(200, 161, 116, 0.08), rgba(14, 29, 63, 0.5));
 }
 
 .p-match-fecha {
@@ -1266,7 +1266,7 @@ header a {
 .p-tabla tbody tr:hover { background: rgba(41, 98, 255, 0.05); }
 
 .p-fila-juv {
-  background: linear-gradient(90deg, rgba(251, 191, 36, 0.09), transparent 70%);
+  background: linear-gradient(90deg, rgba(200, 161, 116, 0.09), transparent 70%);
 }
 
 .p-fila-juv td:first-child {
@@ -1717,8 +1717,8 @@ header a {
 
 .codigo-socio-wrapper button {
   padding: 12px 16px;
-  background: rgba(251, 191, 36, 0.15);
-  border: 1.5px solid rgba(251, 191, 36, 0.4);
+  background: rgba(200, 161, 116, 0.15);
+  border: 1.5px solid rgba(200, 161, 116, 0.4);
   color: var(--oro);
   border-radius: 8px;
   font-size: 14px;
@@ -1730,7 +1730,7 @@ header a {
 }
 
 .codigo-socio-wrapper button:hover:not(:disabled) {
-  background: rgba(251, 191, 36, 0.28);
+  background: rgba(200, 161, 116, 0.28);
 }
 
 /* ================= TOAST ================= */
@@ -2094,7 +2094,7 @@ header a {
 }
 
 .resultado-box.estado-aprobado  { border: 1px solid rgba(47, 191, 113, 0.35); }
-.resultado-box.estado-pendiente { border: 1px solid rgba(251, 191, 36, 0.35); }
+.resultado-box.estado-pendiente { border: 1px solid rgba(200, 161, 116, 0.35); }
 .resultado-box.estado-rechazado { border: 1px solid rgba(229, 83, 75, 0.35); }
 
 @keyframes fadeInResultado {

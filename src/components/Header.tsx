@@ -9,10 +9,10 @@ import { RAMAS_FUTBOL } from '@/lib/futbol'
 type Item = { href: string; label: string; img: string; externo?: boolean; futbol?: boolean }
 
 const LINKS: Item[] = [
-  { href: '/', label: 'Inicio', img: '/images/bienvenida/pistoia-1.jpg' },
+  { href: '/', label: 'Inicio', img: '/images/bienvenida/fray-tribuna-dia.jpg' },
   { href: '/noticias', label: 'Noticias', img: '/images/hinchada-lerma.jpg' },
   { href: '/futbol/profesional', label: 'Fútbol', img: '/images/ascenso.jpg', futbol: true },
-  { href: '/socios', label: 'Socios', img: '/images/bienvenida/banderas-pistoia.jpg' },
+  { href: '/socios', label: 'Socios', img: '/images/bienvenida/fray-somos-seremos.jpg' },
   { href: GLOBALFAN_TIENDA, label: 'Tienda del Santo', img: '/images/tienda/camiseta-oficial-juventud-antoniana-t-2026/4.webp', externo: true },
   { href: '/polideportivo', label: 'Polideportivo', img: '/images/futsal2.jpg' },
   { href: '/historia', label: 'Historia', img: '/images/plantel71.jpg' },

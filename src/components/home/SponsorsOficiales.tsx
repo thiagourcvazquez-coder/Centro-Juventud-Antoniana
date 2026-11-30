@@ -5,7 +5,7 @@ import ContactModal from '@/components/ContactModal'
 
 const SPONSORS = [
   { n: 'Fiume Sport', rol: 'Sponsor técnico oficial', logo: '/images/sponsors/fiume.png' },
-  { n: 'Cerveza Salta', rol: 'Main sponsor', logo: '/images/sponsors/cerveza-salta.png' },
+  { n: 'Agencia Salta Deportes', rol: 'Main sponsor', logo: '/images/sponsors/salta-deportes.png' },
   { n: 'Banco Macro', rol: 'Main sponsor', logo: '/images/sponsors/macro.svg' },
 ]
 
