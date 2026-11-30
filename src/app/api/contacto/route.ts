@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { asuntoEmail, htmlEmail, textoEmail } from '@/lib/emailConsulta'
 
 // Formulario de contacto: valida, filtra spam, guarda en `consultas` y avisa por email (Resend).
 // El guardado en Supabase es la fuente de verdad: si el email falla, la consulta igual queda en el admin.
@@ -30,9 +31,6 @@ function limitado(ip: string) {
   return lista.length > MAX_POR_VENTANA
 }
 
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
-
 async function enviarEmail(c: z.infer<typeof Consulta>) {
   const key = process.env.RESEND_API_KEY
   const destino = process.env.CONTACTO_EMAIL
@@ -41,11 +39,12 @@ async function enviarEmail(c: z.infer<typeof Consulta>) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.CONTACTO_FROM ?? 'Web CJA <onboarding@resend.dev>',
+      from: process.env.CONTACTO_FROM ?? 'Centro Juventud Antoniana <onboarding@resend.dev>',
       to: [destino],
       reply_to: c.email,
-      subject: `Consulta web${c.asunto ? `: ${c.asunto}` : ''} — ${c.nombre}`,
-      html: `<p><b>Nombre:</b> ${esc(c.nombre)}<br><b>Email:</b> ${esc(c.email)}${c.asunto ? `<br><b>Asunto:</b> ${esc(c.asunto)}` : ''}</p><p>${esc(c.mensaje).replace(/\n/g, '<br>')}</p>`,
+      subject: asuntoEmail(c),
+      html: htmlEmail(c),
+      text: textoEmail(c),
     }),
     signal: AbortSignal.timeout(8000),
   })
