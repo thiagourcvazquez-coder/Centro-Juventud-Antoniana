@@ -153,7 +153,7 @@ export default function BienvenidaScroll() {
           />
           <p className="overline">110 años</p>
           <h2>Y esto recién empieza</h2>
-          <Link href="/historia" className="btn-hero">
+          <Link href="/historia" className="ed-btn ed-btn-gold">
             Conocé nuestra historia
           </Link>
         </div>

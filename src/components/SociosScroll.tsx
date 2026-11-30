@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { GLOBALFAN_REGISTRO } from '@/lib/globalfan'
 
 // Comercios adheridos que orbitan el título
 const ITEMS = [
@@ -78,10 +79,10 @@ export default function SociosScroll() {
             Siendo socio tenés beneficios en más de 25 comercios de la ciudad
           </p>
           <a
-            href="https://juventudantoniana.accessfan.ar/account"
+            href={GLOBALFAN_REGISTRO}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-hero"
+            className="ed-btn ed-btn-gold"
           >
             Quiero ser socio
           </a>
