@@ -283,6 +283,12 @@
 }
 .ed-marquee span em { font-style: normal; -webkit-text-stroke: 0; color: var(--celeste); }
 .ed-marquee span b { -webkit-text-stroke: 0; color: var(--oro); font-size: 0.45em; padding-left: 60px; vertical-align: middle; }
+.ed-escudo {
+  display: inline-block; height: 0.9em; width: auto; aspect-ratio: 1; margin-left: 60px; vertical-align: -0.1em;
+  fill: none; stroke: rgba(240, 246, 255, 0.55); stroke-width: 1.5px; stroke-linejoin: round; overflow: visible;
+}
+.ed-escudo * { vector-effect: non-scaling-stroke; }
+.ed-escudo text { font-family: var(--display); text-anchor: middle; fill: none; stroke-width: 1.2px; }
 
 /* ---------- Manifiesto ---------- */
 .ed-manifiesto { height: 260vh; position: relative; }
