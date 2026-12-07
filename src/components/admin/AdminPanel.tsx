@@ -323,6 +323,17 @@ function ClientesTab({
 
 const CATEGORIAS_NOTICIA = ['Institucional', 'Fútbol Profesional', 'Primera Local', 'Fútbol Femenino', 'Inferiores', 'Escuelita', 'Futsal', 'Polideportivo', 'Estadio', 'Obras', 'Socios']
 
+// Secciones propias: cada una se ve en su página (/futbol/[rama] o /socios). "Todas" es el panel principal.
+const SECCIONES_NOTICIA: [string, string][] = [
+  ['Fútbol Profesional', '/futbol/profesional'],
+  ['Primera Local', '/futbol/primera-local'],
+  ['Fútbol Femenino', '/futbol/femenino'],
+  ['Inferiores', '/futbol/inferiores'],
+  ['Escuelita', '/futbol/escuelita'],
+  ['Futsal', '/futbol/futsal'],
+  ['Socios', '/socios'],
+]
+
 const FORM_NOTICIA = {
   titulo: '',
   slug: '',
@@ -345,6 +356,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   const [form, setForm] = useState(FORM_NOTICIA)
   const [subiendo, setSubiendo] = useState(false)
   const [busqueda, setBusqueda] = useState('')
+  const [seccion, setSeccion] = useState('')
 
   const cargar = useCallback(async () => {
     const { data, error } = await sb
@@ -363,13 +375,15 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
   }, [cargar])
 
   const q = busqueda.toLowerCase()
-  const filtradas = (noticias ?? []).filter(
+  const deSeccion = (noticias ?? []).filter(n => !seccion || n.categoria === seccion)
+  const filtradas = deSeccion.filter(
     n => n.titulo.toLowerCase().includes(q) || n.categoria.toLowerCase().includes(q),
   )
+  const rutaSeccion = SECCIONES_NOTICIA.find(([s]) => s === seccion)?.[1]
 
   function abrirNuevo() {
     setEditando(null)
-    setForm(FORM_NOTICIA)
+    setForm({ ...FORM_NOTICIA, categoria: seccion || FORM_NOTICIA.categoria })
     setModalAbierto(true)
   }
 
@@ -449,19 +463,37 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
     <div id="page-noticias" className="page active">
       <div className="page-header">
         <div>
-          <h1>Noticias</h1>
-          <p className="page-sub">Lo que publiques acá aparece en la home y en /noticias.</p>
+          <h1>{seccion ? `Noticias de ${seccion}` : 'Noticias'}</h1>
+          <p className="page-sub">
+            {seccion
+              ? `Aparecen en ${rutaSeccion}, en la home y en /noticias.`
+              : 'Panel principal: todas las noticias. Aparecen en la home y en /noticias.'}
+          </p>
         </div>
         <button className="btn-add" onClick={abrirNuevo}>
           + Nueva noticia
         </button>
       </div>
+      <div className="secciones-noticias" role="tablist" aria-label="Secciones de noticias">
+        {[['', 'Todas'] as [string, string], ...SECCIONES_NOTICIA.map(([s]) => [s, s] as [string, string])].map(([valor, label]) => (
+          <button
+            key={label}
+            role="tab"
+            aria-selected={seccion === valor}
+            className={`chip-seccion${seccion === valor ? ' activa' : ''}`}
+            onClick={() => setSeccion(valor)}
+          >
+            {label}
+            <span>{(noticias ?? []).filter(n => !valor || n.categoria === valor).length}</span>
+          </button>
+        ))}
+      </div>
       {noticias && (
         <div className="stats-grid">
-          <div className="stat-card"><p className="label">Total</p><p className="value">{noticias.length}</p></div>
-          <div className="stat-card stat-verde"><p className="label">Publicadas</p><p className="value">{noticias.filter(n => n.publicada).length}</p></div>
-          <div className="stat-card stat-rojo"><p className="label">Borradores</p><p className="value">{noticias.filter(n => !n.publicada).length}</p></div>
-          <div className="stat-card stat-oro"><p className="label">Destacadas</p><p className="value">{noticias.filter(n => n.destacada).length}</p></div>
+          <div className="stat-card"><p className="label">Total</p><p className="value">{deSeccion.length}</p></div>
+          <div className="stat-card stat-verde"><p className="label">Publicadas</p><p className="value">{deSeccion.filter(n => n.publicada).length}</p></div>
+          <div className="stat-card stat-rojo"><p className="label">Borradores</p><p className="value">{deSeccion.filter(n => !n.publicada).length}</p></div>
+          <div className="stat-card stat-oro"><p className="label">Destacadas</p><p className="value">{deSeccion.filter(n => n.destacada).length}</p></div>
         </div>
       )}
       <div className="tabla-container">
@@ -492,7 +524,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
               ) : filtradas.length === 0 ? (
                 <tr>
                   <td colSpan={5}>
-                    <Vacio icono="noticias" texto="Todavía no hay noticias" />
+                    <Vacio icono="noticias" texto={seccion ? `Todavía no hay noticias de ${seccion}` : 'Todavía no hay noticias'} />
                   </td>
                 </tr>
               ) : (
@@ -566,7 +598,7 @@ function NoticiasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
             />
           </div>
           <div className="form-group">
-            <label>Categoría</label>
+            <label>Categoría (define en qué sección aparece)</label>
             <select
               value={form.categoria}
               onChange={e => setForm({ ...form, categoria: e.target.value })}

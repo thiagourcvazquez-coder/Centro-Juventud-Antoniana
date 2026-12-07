@@ -16,6 +16,7 @@ const LINKS: Item[] = [
   { href: GLOBALFAN_TIENDA, label: 'Tienda del Santo', img: '/images/tienda/camiseta-oficial-juventud-antoniana-t-2026/4.webp', externo: true },
   { href: '/polideportivo', label: 'Polideportivo', img: '/images/futsal2.jpg' },
   { href: '/historia', label: 'Historia', img: '/images/plantel71.jpg' },
+  { href: '/estatuto', label: 'Estatuto', img: '/estatuto/pagina-05.webp' },
 ]
 
 const EXT = { target: '_blank', rel: 'noopener noreferrer' } as const

@@ -3,11 +3,12 @@ import type { CategoriaSocio, Noticia } from './types'
 
 // Lecturas públicas (RLS: solo publicadas / activas). Si Supabase falla, la página igual renderiza.
 
-export async function getNoticias(limite = 50): Promise<Noticia[]> {
+// Sin categoría: todas (panel principal). Con categoría: la sección de una disciplina o de socios.
+export async function getNoticias(limite = 50, categoria?: string): Promise<Noticia[]> {
   try {
-    const { data, error } = await createPublicClient()
-      .from('noticias')
-      .select('*')
+    let q = createPublicClient().from('noticias').select('*')
+    if (categoria) q = q.eq('categoria', categoria)
+    const { data, error } = await q
       .order('destacada', { ascending: false })
       .order('fecha_publicacion', { ascending: false })
       .limit(limite)

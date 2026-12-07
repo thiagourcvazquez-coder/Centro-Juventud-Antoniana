@@ -638,3 +638,15 @@ tbody td strong { font-weight: 700; }
 .consulta-acciones .btn-delete { margin-left: 0; }
 .consulta-acciones a { text-decoration: none; }
 @media (max-width: 900px) { .consulta-fila { grid-template-columns: 1fr; gap: 6px; } }
+
+/* Secciones de noticias (panel principal + una por rama + socios) */
+.secciones-noticias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip-seccion {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px;
+  background: var(--p-card); color: var(--p-texto); font: 600 13px/1 inherit; cursor: pointer; box-shadow: var(--p-sombra);
+  transition: background 0.2s, color 0.2s;
+}
+.chip-seccion span { min-width: 22px; padding: 3px 7px; border-radius: 999px; background: var(--p-fondo); color: var(--p-suave); font-size: 11px; text-align: center; }
+.chip-seccion:hover { background: var(--p-azul-suave); }
+.chip-seccion.activa { background: var(--p-azul); color: #fff; }
+.chip-seccion.activa span { background: rgba(255, 255, 255, 0.22); color: #fff; }

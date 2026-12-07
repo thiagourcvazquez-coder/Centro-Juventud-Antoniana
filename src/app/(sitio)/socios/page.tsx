@@ -1,4 +1,6 @@
-import { fmtPesos, getCategoriasSocios } from '@/lib/contenido'
+import Link from 'next/link'
+import { fmtPesos, getCategoriasSocios, getNoticias } from '@/lib/contenido'
+import NoticiasSeccion from '@/components/noticias/NoticiasSeccion'
 import { GLOBALFAN_REGISTRO } from '@/lib/globalfan'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +29,7 @@ function CtaGlobalfan() {
 }
 
 export default async function SociosPage() {
-  const categorias = await getCategoriasSocios()
+  const [categorias, noticias] = await Promise.all([getCategoriasSocios(), getNoticias(12, 'Socios')])
 
   return (
     <main className="pg">
@@ -54,7 +56,12 @@ export default async function SociosPage() {
           </article>
         ))}
       </section>
-      <p className="so-nota">Próximamente: detalle de derechos y obligaciones según el estatuto institucional.</p>
+      <div className="so-nota">
+        <p>Derechos, obligaciones y categorías de socio según el estatuto del club.</p>
+        <Link href="/estatuto" className="ed-btn">Leer el estatuto</Link>
+      </div>
+
+      {noticias.length > 0 && <NoticiasSeccion titulo="para socios" noticias={noticias} />}
 
       <section className="so-comp" aria-labelledby="comp-titulo">
         <h2 id="comp-titulo" className="ed-titulo">Socio vs. <span className="ed-serif ed-celeste">no socio</span></h2>
