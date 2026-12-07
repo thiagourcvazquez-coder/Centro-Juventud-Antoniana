@@ -1,5 +1,5 @@
 import BienvenidaScroll from '@/components/BienvenidaScroll'
-import FraileContorno from '@/components/home/FraileContorno'
+import EscudoContorno from '@/components/home/EscudoContorno'
 import SociosScroll from '@/components/SociosScroll'
 import Manifiesto from '@/components/home/Manifiesto'
 import Cifras from '@/components/home/Cifras'
@@ -41,7 +41,7 @@ export default async function Home() {
       <div className="ed-marquee" aria-hidden>
         <div className="ed-marquee-track">
           {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i}>S/mplemente <em>Ún/co</em> <FraileContorno /></span>
+            <span key={i}>S/mplemente <em>Ún/co</em> <EscudoContorno id={`escudo-marquee-${i}`} /></span>
           ))}
         </div>
       </div>
