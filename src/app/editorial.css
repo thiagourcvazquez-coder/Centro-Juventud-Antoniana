@@ -551,7 +551,8 @@ body.menu-abierto .btn-whatsapp { display: none; }
     padding: 96px 6vw calc(32px + env(safe-area-inset-bottom));
   }
   .menu-prev { display: none; }
-  .menu-full li a.on { transform: none; }
+  /* En celular no hay foto de al lado: todas las opciones se ven iguales, sin una marcada de entrada. */
+  .menu-full li a, .menu-full li a.on { opacity: 1; color: var(--blanco); transform: none; }
   .menu-cta { align-self: flex-start; margin-top: 28px; }
 
   .ed-manifiesto { height: 220vh; }
@@ -577,6 +578,8 @@ body.menu-abierto .btn-whatsapp { display: none; }
   .ed-explora-grid { grid-template-columns: 1fr; }
   .ed-explora-prev { display: none; }
   .ed-explora-lista a { grid-template-columns: 34px 1fr 28px; }
+  /* Sin la foto de al lado el resaltado no tiene sentido: en celular todos se ven iguales. */
+  .ed-explora-lista a.on { padding-left: 0; color: var(--blanco); }
   .ed-explora-s { display: none; }
   .ed-explora-flecha { opacity: 1; transform: none; }
   .ed-visita { grid-template-columns: 1fr; padding: 80px 5vw; }

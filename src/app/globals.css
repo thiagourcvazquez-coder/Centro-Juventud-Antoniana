@@ -340,6 +340,12 @@ header a {
   50%      { transform: translateY(-12px); }
 }
 
+/* En celular flotan menos para no tocarse con la foto de arriba. */
+@keyframes bienvenidaFlotarCelu {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bienvenida-item { transition: none; }
   .bienvenida-item img { animation: none; }
@@ -2387,15 +2393,25 @@ body.modal-abierto { overflow: hidden; }
   /* Bienvenida scroll vertical */
   .bienvenida { height: 260vh; }
   .bienvenida-texto h2 { font-size: clamp(42px, 13vw, 68px); }
-  .bi-1 { left: 4%;   top: 6%;  width: 44vw; }
-  .bi-7 { right: 4%;  top: 9%;  width: 42vw; }
-  .bi-2 { left: 28%;  top: 40%; width: 36vw; }
-  .bi-8 { left: 28%;  top: 4%;  width: 32vw; }
-  .bi-9 { right: 6%;  top: 28%; width: 40vw; }
-  .bi-3 { left: 5%;   top: 32%; width: 42vw; }
-  .bi-4 { right: 5%;  top: 52%; width: 42vw; }
-  .bi-5 { left: 7%;   top: 56%; width: 40vw; }
-  .bi-6 { right: 8%;  top: 76%; width: 40vw; }
+  /* Las 9 fotos en dos columnas escalonadas, entre el header y el contador, sin pisarse.
+     El alto de cada foto sale del alto de la pantalla, así entran en cualquier celular. */
+  .bienvenida-fotos {
+    --alto: min(31.5vw, calc((100vh - 221px) / 5));
+    --alto: min(31.5vw, calc((100dvh - 221px) / 5));
+    display: grid;
+    grid-template-columns: repeat(2, calc(var(--alto) * 4 / 3));
+    grid-auto-rows: var(--alto);
+    justify-content: center;
+    align-content: center;
+    column-gap: 4vw;
+    row-gap: 14px;
+    padding: 75px 0 90px;
+  }
+  .bienvenida-item { position: relative; inset: auto; width: auto; max-width: none; }
+  .bienvenida-item:nth-child(even) { top: calc((var(--alto) + 14px) / 2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .bienvenida-item img { animation-name: bienvenidaFlotarCelu; }
+  }
   .foto-caption { left: 10px; bottom: 10px; padding: 10px 14px; max-width: 82%; }
   .bienvenida-barra { width: 110px; }
 
