@@ -643,7 +643,7 @@ tbody td strong { font-weight: 700; }
 .secciones-noticias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .chip-seccion {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px;
-  background: var(--p-card); color: var(--p-texto); font: 600 13px/1 inherit; cursor: pointer; box-shadow: var(--p-sombra);
+  background: var(--p-card); color: var(--p-texto); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; box-shadow: var(--p-sombra);
   transition: background 0.2s, color 0.2s;
 }
 .chip-seccion span { min-width: 22px; padding: 3px 7px; border-radius: 999px; background: var(--p-fondo); color: var(--p-suave); font-size: 11px; text-align: center; }
@@ -679,4 +679,37 @@ tbody td strong { font-weight: 700; }
 @media (max-width: 600px) {
   .encuadre-vistas { flex-direction: column; align-items: stretch; }
   .encuadre-vista { flex: none; }
+  /* Los tres botones no entran en una fila: Centrar va arriba, ocupando todo el ancho. */
+  .modal-encuadre .modal-actions { flex-wrap: wrap; }
+  .modal-encuadre .btn-centrar { flex-basis: 100%; margin-right: 0; }
+}
+
+/* ---------- Ajustes de letra y celular ---------- */
+/* Los botones no heredan la letra solos: sin esto el panel mezclaba Arial con DM Sans. */
+#admin-panel button, #admin-panel input, #admin-panel select, #admin-panel textarea { font-family: inherit; }
+
+@media (max-width: 900px) {
+  /* 16px evita que el iPhone haga zoom al tocar un campo. */
+  #admin-panel input, #admin-panel select, #admin-panel textarea { font-size: 16px; }
+}
+
+@media (max-width: 700px) {
+  /* Las tablas se apilan: cada fila es una tarjeta con sus botones a la vista, sin deslizar de costado. */
+  .tabla-container thead { display: none; }
+  .tabla-container table, .tabla-container tbody { display: block; }
+  .tabla-container tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px; }
+  .tabla-container tbody td { display: block; padding: 0; }
+  .tabla-container tbody td:first-child, .tabla-container tbody td:last-child { flex-basis: 100%; }
+  .td-noticia { min-width: 0; }
+  .td-noticia img, .td-noticia .td-thumb-vacio { width: 72px; height: 48px; }
+  .td-acciones { text-align: left; }
+}
+
+@media (max-width: 600px) {
+  /* Con 4 secciones o más la barra de abajo muestra solo los íconos (el título de la página dice dónde estás). */
+  .sidebar-nav:has(> .nav-item:nth-child(4)) { flex: 1; min-width: 0; }
+  .sidebar-nav:has(> .nav-item:nth-child(4)) .nav-item { flex: 1 1 0; min-width: 0; padding: 12px 0; }
+  .sidebar-nav:has(> .nav-item:nth-child(4)) .nav-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
 }

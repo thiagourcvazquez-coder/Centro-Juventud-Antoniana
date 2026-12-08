@@ -24,6 +24,13 @@ export default function ContactModal({
     }
   }, [abierto])
 
+  // Con el formulario abierto la página de atrás no se mueve (clase y no style, para no pisar el bloqueo del menú).
+  useEffect(() => {
+    if (!abierto) return
+    document.body.classList.add('modal-abierto')
+    return () => document.body.classList.remove('modal-abierto')
+  }, [abierto])
+
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (enviando) return
@@ -76,7 +83,7 @@ export default function ContactModal({
             <input type="email" name="email" placeholder="Tu correo electrónico" required maxLength={120} />
           </label>
           <label>
-            Teléfono <span className="opcional">(opcional)</span>
+            <span>Teléfono <span className="opcional">(opcional)</span></span>
             <input type="tel" name="telefono" placeholder="Ej: 387 1234567" maxLength={30} autoComplete="tel" inputMode="tel" />
           </label>
           <label>
