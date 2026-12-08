@@ -650,3 +650,33 @@ tbody td strong { font-weight: 700; }
 .chip-seccion:hover { background: var(--p-azul-suave); }
 .chip-seccion.activa { background: var(--p-azul); color: #fff; }
 .chip-seccion.activa span { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+/* ---------- Fotos del polideportivo ---------- */
+.fotos-poli { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.fotos-poli-cargando { padding: 44px; text-align: center; color: var(--p-suave); }
+.foto-poli { padding: 12px; background: var(--p-card); border-radius: 18px; box-shadow: var(--p-sombra); }
+.foto-poli-pie { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 2px; }
+.foto-poli-num { font-size: 13px; font-weight: 800; color: var(--p-texto); }
+.foto-poli-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.foto-poli-acciones .btn-delete { margin-left: 0; }
+.foto-poli-acciones .btn-action:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+
+/* Misma caja que el carrusel de la web: fondo azul, esquinas de 12px, foto en cover. */
+.marco-foto { position: relative; width: 100%; overflow: hidden; border-radius: 12px; background: var(--azul-700, #134a73); }
+.marco-foto img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
+.marco-mover { cursor: grab; touch-action: none; }
+.marco-mover:active { cursor: grabbing; }
+.marco-mover:focus-visible { outline: 3px solid var(--p-azul); outline-offset: 3px; }
+
+.modal-encuadre { max-width: 760px; }
+.encuadre-ayuda { margin: -10px 0 18px; font-size: 14px; color: var(--p-suave); }
+.encuadre-vistas { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 18px; }
+/* Las dos vistas mantienen la escala real entre computadora y celular. */
+.encuadre-vista { flex: var(--ancho) 1 0; min-width: 0; }
+.encuadre-vista small { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 700; color: var(--p-suave); }
+.form-group input[type='range'] { padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--p-azul); cursor: pointer; }
+.btn-centrar { margin-right: auto; }
+@media (max-width: 600px) {
+  .encuadre-vistas { flex-direction: column; align-items: stretch; }
+  .encuadre-vista { flex: none; }
+}

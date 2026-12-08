@@ -1,6 +1,6 @@
 import { createPublicClient } from './supabase/public'
 import type { CategoriaSocio, Noticia } from './types'
-import { ENCARGADOS_BASE, type Encargado } from './polideportivo'
+import { ENCARGADOS_BASE, type Encargado, type FotoPoli } from './polideportivo'
 
 // Lecturas públicas (RLS: solo publicadas / activas). Si Supabase falla, la página igual renderiza.
 
@@ -65,5 +65,17 @@ export async function getEncargados(): Promise<Encargado[]> {
   } catch (err) {
     console.error('[encargados] lectura falló, uso valores base:', err)
     return ENCARGADOS_BASE
+  }
+}
+
+// Fotos del carrusel del polideportivo. null si la tabla no responde: la página usa las fotos de siempre.
+export async function getFotosPoli(): Promise<FotoPoli[] | null> {
+  try {
+    const { data, error } = await createPublicClient().from('fotos_polideportivo').select('*').order('orden')
+    if (error) throw error
+    return data as FotoPoli[]
+  } catch (err) {
+    console.error('[fotos polideportivo] lectura falló, uso las fotos base:', err)
+    return null
   }
 }

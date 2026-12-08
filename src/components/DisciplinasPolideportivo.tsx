@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import ImageSlider from '@/components/ImageSlider'
 import ContactModal from '@/components/ContactModal'
-import { linkWhatsApp, type Encargado } from '@/lib/polideportivo'
+import { estiloFoto, linkWhatsApp, type Encargado, type FotoPoli } from '@/lib/polideportivo'
 
 type Disciplina = {
   clave: string
@@ -63,20 +63,26 @@ const DISCIPLINAS: Disciplina[] = [
 ]
 
 // Disciplinas del polideportivo, cada una con botón para escribirle al encargado.
-export default function DisciplinasPolideportivo({ encargados }: { encargados: Encargado[] }) {
+// Las fotos salen del panel con su encuadre; si la tabla no responde (fotos null) quedan las de siempre.
+export default function DisciplinasPolideportivo({ encargados, fotos }: { encargados: Encargado[]; fotos: FotoPoli[] | null }) {
   const [asunto, setAsunto] = useState<string | null>(null)
 
   return (
     <>
-      {DISCIPLINAS.map(({ clave, titulo, Tag, itemClass, boxClass, imagenes }) => (
-        <div key={titulo} className="poli-disciplina">
-          <Tag>{titulo}</Tag>
-          <ImageSlider itemClass={itemClass} boxClass={boxClass} imagenes={imagenes} />
-          <div className="poli-contacto">
-            <BotonEncargado encargado={encargados.find(e => e.clave === clave)} asunto={titulo} onEmail={() => setAsunto(titulo)} />
+      {DISCIPLINAS.map(({ clave, titulo, Tag, itemClass, boxClass, imagenes }) => {
+        const deDisciplina = fotos
+          ? fotos.filter(f => f.disciplina === clave).map(f => ({ src: f.url, alt: titulo, style: estiloFoto(f) }))
+          : imagenes
+        return (
+          <div key={titulo} className="poli-disciplina">
+            <Tag>{titulo}</Tag>
+            {deDisciplina.length > 0 && <ImageSlider itemClass={itemClass} boxClass={boxClass} imagenes={deDisciplina} />}
+            <div className="poli-contacto">
+              <BotonEncargado encargado={encargados.find(e => e.clave === clave)} asunto={titulo} onEmail={() => setAsunto(titulo)} />
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
       <ContactModal abierto={asunto !== null} asunto={asunto ?? undefined} onCerrar={() => setAsunto(null)} />
     </>
   )

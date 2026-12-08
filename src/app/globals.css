@@ -2052,6 +2052,9 @@ header a {
   justify-content: center;
   align-items: center;
   scroll-snap-align: start;
+  /* el zoom del encuadre no se sale de la foto */
+  overflow: hidden;
+  border-radius: 12px;
 }
 
 .slider-item img {

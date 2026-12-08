@@ -1,20 +1,22 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { CategoriaSocio, Cliente, Consulta, Noticia } from '@/lib/types'
-import type { Encargado } from '@/lib/polideportivo'
+import { CARRUSELES_POLI, estiloFoto, type Encargado, type FotoPoli } from '@/lib/polideportivo'
 
-type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes' | 'encargados'
+type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes' | 'encargados' | 'fotos'
 
-// Rol del usuario (app_metadata.rol, lo asigna solo el servidor). 'prensa' solo gestiona noticias.
+// Rol del usuario (app_metadata.rol, lo asigna solo el servidor). 'prensa' solo gestiona noticias y fotos del polideportivo.
+const TABS_PRENSA: Tab[] = ['noticias', 'fotos']
 const TABS: [Tab, string][] = [
   ['noticias', 'Noticias'],
   ['consultas', 'Consultas'],
   ['socios', 'Socios'],
   ['clientes', 'Clientes'],
   ['encargados', 'Encargados'],
+  ['fotos', 'Polideportivo'],
 ]
 
 const sb = createClient()
@@ -25,6 +27,7 @@ const ICONOS = {
   consultas: <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
   clientes: <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15 4.1a3 3 0 0 1 0 5.8" />,
   encargados: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  fotos: <path d="M4 6h16v12H4zM4 15l4.5-4.5 4 4 2.5-2.5L20 17M15.5 9.5h.01" />,
   salir: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
 }
 
@@ -54,7 +57,8 @@ export default function AdminPanel() {
     sb.auth.getUser().then(({ data }) => setRol((data.user?.app_metadata?.rol as string) ?? 'admin'))
   }, [])
 
-  const tabs = rol === 'prensa' ? TABS.filter(([k]) => k === 'noticias') : TABS
+  const tabs = rol === 'prensa' ? TABS.filter(([k]) => TABS_PRENSA.includes(k)) : TABS
+  const actual = tabs.some(([k]) => k === tab) ? tab : 'noticias'
   const [toast, setToast] = useState('')
   const [toastVisible, setToastVisible] = useState(false)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -88,7 +92,7 @@ export default function AdminPanel() {
           {tabs.map(([key, label]) => (
             <button
               key={key}
-              className={`nav-item${tab === key ? ' active' : ''}`}
+              className={`nav-item${actual === key ? ' active' : ''}`}
               onClick={() => setTab(key)}
             >
               <span className="nav-icon"><Icono n={key} /></span>
@@ -108,14 +112,14 @@ export default function AdminPanel() {
 
       {/* MAIN */}
       <main className="main">
-        {rol === null ? null : rol === 'prensa' || tab === 'noticias' ? (
-          <NoticiasTab mostrarToast={mostrarToast} />
-        ) : (
+        {rol !== null && (
           <>
-            {tab === 'socios' && <SociosTab mostrarToast={mostrarToast} />}
-            {tab === 'consultas' && <ConsultasTab mostrarToast={mostrarToast} />}
-            {tab === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
-            {tab === 'encargados' && <EncargadosTab mostrarToast={mostrarToast} />}
+            {actual === 'noticias' && <NoticiasTab mostrarToast={mostrarToast} />}
+            {actual === 'fotos' && <FotosPoliTab mostrarToast={mostrarToast} />}
+            {actual === 'socios' && <SociosTab mostrarToast={mostrarToast} />}
+            {actual === 'consultas' && <ConsultasTab mostrarToast={mostrarToast} />}
+            {actual === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
+            {actual === 'encargados' && <EncargadosTab mostrarToast={mostrarToast} />}
           </>
         )}
       </main>
@@ -1102,6 +1106,298 @@ function EncargadosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) 
           <div className="modal-actions">
             <button className="btn-cancel" onClick={() => setEditando(null)}>Cancelar</button>
             <button className="btn-save" onClick={guardar}>Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ==================== FOTOS DEL POLIDEPORTIVO ==================== */
+
+type Encuadre = Pick<FotoPoli, 'pos_x' | 'pos_y' | 'zoom'>
+
+const limitar = (n: number) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10
+
+const TECLAS_ENCUADRE: Record<string, [number, number]> = {
+  ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2],
+}
+
+// Achica la foto antes de subirla (lado mayor 1600 px, WebP) para que el carrusel cargue rápido.
+async function achicarFoto(file: File): Promise<Blob> {
+  try {
+    const bmp = await createImageBitmap(file)
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(bmp.width * k)
+    c.height = Math.round(bmp.height * k)
+    c.getContext('2d')?.drawImage(bmp, 0, 0, c.width, c.height)
+    return await new Promise<Blob>(r => c.toBlob(b => r(b ?? file), 'image/webp', 0.82))
+  } catch {
+    return file
+  }
+}
+
+// Foto con la misma proporción y encuadre que tiene en la web.
+// Con onMover se arrastra (o se mueve con las flechas del teclado) para elegir qué parte se ve.
+function MarcoFoto({ url, encuadre, medida, onMover }: {
+  url: string
+  encuadre: Encuadre
+  medida: readonly [number, number]
+  onMover?: (dx: number, dy: number) => void
+}) {
+  const ultimo = useRef<{ x: number; y: number } | null>(null)
+
+  function arrastrar(e: ReactPointerEvent<HTMLDivElement>) {
+    if (!ultimo.current || !onMover) return
+    const caja = e.currentTarget.getBoundingClientRect()
+    const img = e.currentTarget.querySelector('img')
+    const nw = img?.naturalWidth || caja.width
+    const nh = img?.naturalHeight || caja.height
+    const escala = Math.max(caja.width / nw, caja.height / nh) * encuadre.zoom
+    // Lo que sobra de la foto fuera del marco: arrastrar todo ese sobrante recorre la foto de punta a punta.
+    const sobraX = Math.max(nw * escala - caja.width, 40)
+    const sobraY = Math.max(nh * escala - caja.height, 40)
+    onMover(((e.clientX - ultimo.current.x) / sobraX) * 100, ((e.clientY - ultimo.current.y) / sobraY) * 100)
+    ultimo.current = { x: e.clientX, y: e.clientY }
+  }
+
+  return (
+    <div
+      className={`marco-foto${onMover ? ' marco-mover' : ''}`}
+      style={{ aspectRatio: `${medida[0]} / ${medida[1]}` }}
+      {...(onMover && {
+        tabIndex: 0,
+        'aria-label': 'Encuadre de la foto: arrastrala o movela con las flechas del teclado',
+        onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          ultimo.current = { x: e.clientX, y: e.clientY }
+        },
+        onPointerMove: arrastrar,
+        onPointerUp: () => { ultimo.current = null },
+        onPointerCancel: () => { ultimo.current = null },
+        onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+          const paso = TECLAS_ENCUADRE[e.key]
+          if (!paso) return
+          e.preventDefault()
+          onMover(...paso)
+        },
+      })}
+    >
+      <img src={url} alt="" draggable={false} style={estiloFoto(encuadre)} />
+    </div>
+  )
+}
+
+// Carrusel de fotos de cada disciplina en /polideportivo. Lo gestionan prensa y admin.
+function FotosPoliTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
+  const [fotos, setFotos] = useState<FotoPoli[] | null>(null)
+  const [clave, setClave] = useState<string>(CARRUSELES_POLI[0].clave)
+  const [subiendo, setSubiendo] = useState(false)
+  const [editando, setEditando] = useState<FotoPoli | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const cargar = useCallback(async () => {
+    const { data, error } = await sb.from('fotos_polideportivo').select('*').order('orden')
+    if (error) {
+      mostrarToast('Error cargando fotos')
+      return
+    }
+    setFotos((data ?? []) as FotoPoli[])
+  }, [mostrarToast])
+
+  useEffect(() => {
+    cargar()
+  }, [cargar])
+
+  const carrusel = CARRUSELES_POLI.find(c => c.clave === clave) ?? CARRUSELES_POLI[0]
+  const lista = (fotos ?? []).filter(f => f.disciplina === clave)
+
+  async function subir(archivos: File[]) {
+    if (!archivos.length) return
+    setSubiendo(true)
+    let orden = lista.reduce((m, f) => Math.max(m, f.orden), 0)
+    let fallidas = 0
+    let ultima: FotoPoli | null = null
+    for (const [i, archivo] of archivos.entries()) {
+      const foto = await achicarFoto(archivo)
+      const ext = foto.type === 'image/webp' ? 'webp' : archivo.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const nombre = slugify(archivo.name.replace(/\.[^.]+$/, '')) || 'foto'
+      const path = `polideportivo/${clave}/${Date.now()}-${i}-${nombre}.${ext}`
+      const { error } = await sb.storage.from('noticias').upload(path, foto, { contentType: foto.type || archivo.type })
+      if (error) {
+        fallidas++
+        continue
+      }
+      const url = sb.storage.from('noticias').getPublicUrl(path).data.publicUrl
+      const { data, error: errorFila } = await sb
+        .from('fotos_polideportivo')
+        .insert({ disciplina: clave, url, orden: ++orden })
+        .select()
+        .single()
+      if (errorFila) fallidas++
+      else ultima = data as FotoPoli
+    }
+    setSubiendo(false)
+    mostrarToast(
+      fallidas
+        ? `No se pudieron subir ${fallidas} de ${archivos.length} fotos`
+        : archivos.length > 1 ? 'Fotos subidas' : 'Foto subida',
+    )
+    await cargar()
+    // Con una sola foto se abre directo el encuadre.
+    if (archivos.length === 1 && ultima) setEditando(ultima)
+  }
+
+  async function mover(f: FotoPoli, paso: -1 | 1) {
+    const i = lista.indexOf(f)
+    if (!lista[i + paso]) return
+    const nueva = [...lista]
+    ;[nueva[i], nueva[i + paso]] = [nueva[i + paso], nueva[i]]
+    const res = await Promise.all(
+      nueva.map((x, n) => (x.orden === n + 1 ? null : sb.from('fotos_polideportivo').update({ orden: n + 1 }).eq('id', x.id))),
+    )
+    if (res.some(r => r?.error)) mostrarToast('Error al reordenar')
+    cargar()
+  }
+
+  async function eliminar(f: FotoPoli) {
+    if (!confirm('¿Eliminar esta foto del carrusel?')) return
+    const { error } = await sb.from('fotos_polideportivo').delete().eq('id', f.id)
+    if (error) {
+      mostrarToast('Error al eliminar')
+      return
+    }
+    // Si se subió desde el panel, se borra también el archivo.
+    const ruta = f.url.split('/object/public/noticias/')[1]
+    if (ruta) await sb.storage.from('noticias').remove([decodeURIComponent(ruta)])
+    mostrarToast('Foto eliminada')
+    cargar()
+  }
+
+  async function guardarEncuadre() {
+    if (!editando) return
+    setGuardando(true)
+    const { error } = await sb
+      .from('fotos_polideportivo')
+      .update({ pos_x: editando.pos_x, pos_y: editando.pos_y, zoom: editando.zoom })
+      .eq('id', editando.id)
+    setGuardando(false)
+    if (error) {
+      mostrarToast('Error al guardar')
+      return
+    }
+    mostrarToast('Encuadre guardado')
+    setEditando(null)
+    cargar()
+  }
+
+  const moverEncuadre = (dx: number, dy: number) =>
+    setEditando(f => f && { ...f, pos_x: limitar(f.pos_x - dx), pos_y: limitar(f.pos_y - dy) })
+
+  return (
+    <div id="page-fotos" className="page active">
+      <div className="page-header">
+        <div>
+          <h1>Fotos del Polideportivo</h1>
+          <p className="page-sub">
+            El carrusel de cada disciplina en /polideportivo. Cada foto se ve con la misma proporción que en la web; con Encuadrar elegís qué parte se ve.
+          </p>
+        </div>
+        <button className="btn-add" disabled={subiendo} onClick={() => inputRef.current?.click()}>
+          {subiendo ? 'Subiendo fotos' : '+ Subir fotos'}
+        </button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={e => {
+            const archivos = Array.from(e.target.files ?? [])
+            e.target.value = ''
+            subir(archivos)
+          }}
+        />
+      </div>
+
+      <div className="secciones-noticias" role="tablist" aria-label="Disciplinas del polideportivo">
+        {CARRUSELES_POLI.map(c => (
+          <button
+            key={c.clave}
+            role="tab"
+            aria-selected={clave === c.clave}
+            className={`chip-seccion${clave === c.clave ? ' activa' : ''}`}
+            onClick={() => setClave(c.clave)}
+          >
+            {c.titulo} <span>{(fotos ?? []).filter(f => f.disciplina === c.clave).length}</span>
+          </button>
+        ))}
+      </div>
+
+      {fotos === null ? (
+        <p className="fotos-poli-cargando">Cargando</p>
+      ) : lista.length === 0 ? (
+        <div className="tabla-container">
+          <Vacio icono="fotos" texto="Esta disciplina no tiene fotos. Mientras tanto, en la web no se muestra su carrusel." />
+        </div>
+      ) : (
+        <div className="fotos-poli">
+          {lista.map((f, i) => (
+            <div key={f.id} className="foto-poli">
+              <MarcoFoto url={f.url} encuadre={f} medida={carrusel.compu} />
+              <div className="foto-poli-pie">
+                <span className="foto-poli-num">Foto {i + 1}</span>
+                <div className="foto-poli-acciones">
+                  <button className="btn-action btn-edit" onClick={() => setEditando(f)}>Encuadrar</button>
+                  <button className="btn-action btn-edit" disabled={i === 0} onClick={() => mover(f, -1)}>Antes</button>
+                  <button className="btn-action btn-edit" disabled={i === lista.length - 1} onClick={() => mover(f, 1)}>Después</button>
+                  <button className="btn-action btn-delete" onClick={() => eliminar(f)}>Eliminar</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div
+        className={`modal-overlay${editando ? ' open' : ''}`}
+        onClick={e => {
+          if (e.target === e.currentTarget) setEditando(null)
+        }}
+      >
+        <div className="modal-box modal-encuadre">
+          <h3>Encuadre de la foto</h3>
+          <p className="encuadre-ayuda">Arrastrá la foto para elegir qué parte se ve y usá el zoom para acercarla. Así va a quedar en la web.</p>
+          {editando && (
+            <div className="encuadre-vistas">
+              {([['Computadora', carrusel.compu], ['Celular', carrusel.celu]] as const).map(([etiqueta, medida]) => (
+                <div key={etiqueta} className="encuadre-vista" style={{ '--ancho': medida[0] } as CSSProperties}>
+                  <small>{etiqueta}</small>
+                  <MarcoFoto url={editando.url} encuadre={editando} medida={medida} onMover={moverEncuadre} />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="form-group">
+            <label htmlFor="zoom-foto">Zoom {editando ? `${Math.round(editando.zoom * 100)}%` : ''}</label>
+            <input
+              id="zoom-foto"
+              type="range"
+              min={1}
+              max={2.5}
+              step={0.05}
+              value={editando?.zoom ?? 1}
+              onChange={e => setEditando(f => f && { ...f, zoom: Number(e.target.value) })}
+            />
+          </div>
+          <div className="modal-actions">
+            <button className="btn-cancel btn-centrar" onClick={() => setEditando(f => f && { ...f, pos_x: 50, pos_y: 50, zoom: 1 })}>
+              Centrar
+            </button>
+            <button className="btn-cancel" onClick={() => setEditando(null)}>Cancelar</button>
+            <button className="btn-save" disabled={guardando} onClick={guardarEncuadre}>Guardar</button>
           </div>
         </div>
       </div>

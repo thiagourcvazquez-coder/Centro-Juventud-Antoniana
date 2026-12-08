@@ -4,6 +4,25 @@ export const DISCIPLINAS_POLI = [
   { slug: 'voley', label: 'Voley', img: '/images/voley1.jpg', bajada: 'Noticias, entrenamientos y competencia del voley antoniano.' },
 ] as const
 
+// Fotos del carrusel de cada disciplina en /polideportivo. Se suben y encuadran desde el panel (tabla fotos_polideportivo).
+// pos_x / pos_y: punto de la foto que queda a la vista (0 a 100). zoom: 1 = sin acercar.
+export type FotoPoli = { id: string; disciplina: string; url: string; pos_x: number; pos_y: number; zoom: number; orden: number }
+
+// Medida de cada foto en la web (ancho, alto en px), en computadora y en celular: la vista previa del panel usa la misma proporción.
+export const CARRUSELES_POLI = [
+  { clave: 'futbol', titulo: 'Futbol Masculino y Femenino', compu: [510, 350], celu: [330, 220] },
+  { clave: 'escuela', titulo: 'Escuela de Futbol', compu: [510, 460], celu: [330, 240] },
+  { clave: 'voley', titulo: 'Voley', compu: [510, 460], celu: [330, 240] },
+  { clave: 'hockey', titulo: 'Hockey', compu: [510, 460], celu: [330, 240] },
+  { clave: 'futsal', titulo: 'Futsal', compu: [510, 460], celu: [330, 240] },
+] as const
+
+export const estiloFoto = (f: Pick<FotoPoli, 'pos_x' | 'pos_y' | 'zoom'>) => ({
+  objectPosition: `${f.pos_x}% ${f.pos_y}%`,
+  transformOrigin: `${f.pos_x}% ${f.pos_y}%`,
+  transform: f.zoom > 1 ? `scale(${f.zoom})` : undefined,
+})
+
 // Encargado de cada disciplina: el botón "Contactar al encargado" abre su WhatsApp.
 // Se editan desde el panel (tabla encargados); estos valores se usan si la tabla no responde.
 export type Encargado = { clave: string; disciplina: string; nombre: string; telefono: string; orden: number }

@@ -1,9 +1,10 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 
 type Props = {
-  imagenes: { src: string; alt: string }[]
+  // style: encuadre elegido en el panel (posición y zoom)
+  imagenes: { src: string; alt: string; style?: CSSProperties }[]
   // clase CSS del item (controla alto de imagen en styles.css)
   itemClass: string
   boxClass: string
@@ -33,7 +34,7 @@ export default function ImageSlider({ imagenes, itemClass, boxClass }: Props) {
             <div className="grid-futbol">
               {imagenes.map(img => (
                 <div className={itemClass} key={img.src}>
-                  <img src={img.src} alt={img.alt} />
+                  <img src={img.src} alt={img.alt} style={img.style} />
                 </div>
               ))}
             </div>
