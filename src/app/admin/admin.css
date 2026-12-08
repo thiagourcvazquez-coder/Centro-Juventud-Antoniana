@@ -127,6 +127,8 @@ body {
   transition: border-color 0.25s, background 0.25s;
   outline: none;
 }
+/* 16px en celular evita que el iPhone haga zoom al tocar el campo. */
+@media (max-width: 900px) { .login-box input { font-size: 16px; } }
 
 .login-box input:focus {
   border-color: var(--azul-claro);
