@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import ImageSlider from '@/components/ImageSlider'
 import ContactModal from '@/components/ContactModal'
+import { linkWhatsApp, type Encargado } from '@/lib/polideportivo'
 
 type Disciplina = {
+  clave: string
   titulo: string
   Tag: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
   itemClass: string
@@ -14,7 +16,7 @@ type Disciplina = {
 
 const DISCIPLINAS: Disciplina[] = [
   {
-    titulo: 'Futbol Masculino y Femenino', Tag: 'h2', itemClass: 'slider-item', boxClass: 'polideportivo-box',
+    clave: 'futbol', titulo: 'Futbol Masculino y Femenino', Tag: 'h2', itemClass: 'slider-item', boxClass: 'polideportivo-box',
     imagenes: [
       { src: '/images/futbol.jpg', alt: 'Futbol Masculino' },
       { src: '/images/futbol2.jpg', alt: 'Futbol Masculino' },
@@ -23,7 +25,7 @@ const DISCIPLINAS: Disciplina[] = [
     ],
   },
   {
-    titulo: 'Escuela de Futbol', Tag: 'h3', itemClass: 'slider-inferiores', boxClass: 'inferiores-box',
+    clave: 'escuela', titulo: 'Escuela de Futbol', Tag: 'h3', itemClass: 'slider-inferiores', boxClass: 'inferiores-box',
     imagenes: [
       { src: '/images/inferiores3.jpg', alt: 'Escuela de Futbol' },
       { src: '/images/inferiores4.jpg', alt: 'Escuela de Futbol' },
@@ -32,7 +34,7 @@ const DISCIPLINAS: Disciplina[] = [
     ],
   },
   {
-    titulo: 'Voley', Tag: 'h4', itemClass: 'slider-voley', boxClass: 'voley-box',
+    clave: 'voley', titulo: 'Voley', Tag: 'h4', itemClass: 'slider-voley', boxClass: 'voley-box',
     imagenes: [
       { src: '/images/voley1.jpg', alt: 'Voley' },
       { src: '/images/voley2.jpg', alt: 'Voley' },
@@ -41,7 +43,7 @@ const DISCIPLINAS: Disciplina[] = [
     ],
   },
   {
-    titulo: 'Hockey', Tag: 'h5', itemClass: 'slider-hockey', boxClass: 'hockey-box',
+    clave: 'hockey', titulo: 'Hockey', Tag: 'h5', itemClass: 'slider-hockey', boxClass: 'hockey-box',
     imagenes: [
       { src: '/images/hockey1.jpg', alt: 'Hockey' },
       { src: '/images/hockey2.jpg', alt: 'Hockey' },
@@ -50,7 +52,7 @@ const DISCIPLINAS: Disciplina[] = [
     ],
   },
   {
-    titulo: 'Futsal', Tag: 'h6', itemClass: 'slider-futsal', boxClass: 'futsal-box',
+    clave: 'futsal', titulo: 'Futsal', Tag: 'h6', itemClass: 'slider-futsal', boxClass: 'futsal-box',
     imagenes: [
       { src: '/images/futsal.jpg', alt: 'Futsal' },
       { src: '/images/futsal2.jpg', alt: 'Futsal' },
@@ -61,23 +63,33 @@ const DISCIPLINAS: Disciplina[] = [
 ]
 
 // Disciplinas del polideportivo, cada una con botón para escribirle al encargado.
-export default function DisciplinasPolideportivo() {
+export default function DisciplinasPolideportivo({ encargados }: { encargados: Encargado[] }) {
   const [asunto, setAsunto] = useState<string | null>(null)
 
   return (
     <>
-      {DISCIPLINAS.map(({ titulo, Tag, itemClass, boxClass, imagenes }) => (
+      {DISCIPLINAS.map(({ clave, titulo, Tag, itemClass, boxClass, imagenes }) => (
         <div key={titulo} className="poli-disciplina">
           <Tag>{titulo}</Tag>
           <ImageSlider itemClass={itemClass} boxClass={boxClass} imagenes={imagenes} />
           <div className="poli-contacto">
-            <button type="button" className="ed-link" onClick={() => setAsunto(titulo)}>
-              Contactar al encargado
-            </button>
+            <BotonEncargado encargado={encargados.find(e => e.clave === clave)} asunto={titulo} onEmail={() => setAsunto(titulo)} />
           </div>
         </div>
       ))}
       <ContactModal abierto={asunto !== null} asunto={asunto ?? undefined} onCerrar={() => setAsunto(null)} />
     </>
+  )
+}
+
+// WhatsApp del encargado; si no tiene teléfono cargado, queda el formulario por email.
+export function BotonEncargado({ encargado, asunto, onEmail }: { encargado?: Encargado; asunto: string; onEmail: () => void }) {
+  if (!encargado?.telefono) {
+    return <button type="button" className="ed-link" onClick={onEmail}>Contactar al encargado</button>
+  }
+  return (
+    <a className="ed-link" href={linkWhatsApp(encargado, asunto)} target="_blank" rel="noopener noreferrer">
+      Escribile a {encargado.nombre.split(' ')[0]} por WhatsApp
+    </a>
   )
 }

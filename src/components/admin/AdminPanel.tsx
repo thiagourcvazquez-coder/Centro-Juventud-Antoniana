@@ -4,8 +4,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { CategoriaSocio, Cliente, Consulta, Noticia } from '@/lib/types'
+import type { Encargado } from '@/lib/polideportivo'
 
-type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes'
+type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes' | 'encargados'
+
+// Rol del usuario (app_metadata.rol, lo asigna solo el servidor). 'prensa' solo gestiona noticias.
+const TABS: [Tab, string][] = [
+  ['noticias', 'Noticias'],
+  ['consultas', 'Consultas'],
+  ['socios', 'Socios'],
+  ['clientes', 'Clientes'],
+  ['encargados', 'Encargados'],
+]
 
 const sb = createClient()
 
@@ -14,6 +24,7 @@ const ICONOS = {
   socios: <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5V8Zm11-2v12" />,
   consultas: <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
   clientes: <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15 4.1a3 3 0 0 1 0 5.8" />,
+  encargados: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
   salir: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
 }
 
@@ -37,6 +48,13 @@ function Vacio({ icono, texto }: { icono: keyof typeof ICONOS; texto: string }) 
 export default function AdminPanel() {
   const router = useRouter()
   const [tab, setTab] = useState<Tab>('noticias')
+  const [rol, setRol] = useState<string | null>(null)
+
+  useEffect(() => {
+    sb.auth.getUser().then(({ data }) => setRol((data.user?.app_metadata?.rol as string) ?? 'admin'))
+  }, [])
+
+  const tabs = rol === 'prensa' ? TABS.filter(([k]) => k === 'noticias') : TABS
   const [toast, setToast] = useState('')
   const [toastVisible, setToastVisible] = useState(false)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -62,19 +80,12 @@ export default function AdminPanel() {
           <img src="/images/escudo.png" alt="CJA" />
           <span>
             Juventud Antoniana
-            <small>Panel de gestión</small>
+            <small>{rol === 'prensa' ? 'Prensa' : 'Panel de gestión'}</small>
           </span>
         </div>
         <p className="sidebar-seccion">Gestión</p>
         <nav className="sidebar-nav">
-          {(
-            [
-              ['noticias', 'Noticias'],
-              ['consultas', 'Consultas'],
-              ['socios', 'Socios'],
-              ['clientes', 'Clientes'],
-            ] as [Tab, string][]
-          ).map(([key, label]) => (
+          {tabs.map(([key, label]) => (
             <button
               key={key}
               className={`nav-item${tab === key ? ' active' : ''}`}
@@ -97,10 +108,16 @@ export default function AdminPanel() {
 
       {/* MAIN */}
       <main className="main">
-        {tab === 'noticias' && <NoticiasTab mostrarToast={mostrarToast} />}
-        {tab === 'socios' && <SociosTab mostrarToast={mostrarToast} />}
-        {tab === 'consultas' && <ConsultasTab mostrarToast={mostrarToast} />}
-        {tab === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
+        {rol === null ? null : rol === 'prensa' || tab === 'noticias' ? (
+          <NoticiasTab mostrarToast={mostrarToast} />
+        ) : (
+          <>
+            {tab === 'socios' && <SociosTab mostrarToast={mostrarToast} />}
+            {tab === 'consultas' && <ConsultasTab mostrarToast={mostrarToast} />}
+            {tab === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
+            {tab === 'encargados' && <EncargadosTab mostrarToast={mostrarToast} />}
+          </>
+        )}
       </main>
 
       {/* TOAST */}
@@ -321,9 +338,9 @@ function ClientesTab({
 
 /* ==================== NOTICIAS ==================== */
 
-const CATEGORIAS_NOTICIA = ['Institucional', 'Fútbol Profesional', 'Primera Local', 'Fútbol Femenino', 'Inferiores', 'Escuelita', 'Futsal', 'Polideportivo', 'Estadio', 'Obras', 'Socios']
+const CATEGORIAS_NOTICIA = ['Institucional', 'Fútbol Profesional', 'Primera Local', 'Fútbol Femenino', 'Inferiores', 'Escuelita', 'Futsal', 'Hockey', 'Voley', 'Polideportivo', 'Estadio', 'Obras', 'Socios']
 
-// Secciones propias: cada una se ve en su página (/futbol/[rama] o /socios). "Todas" es el panel principal.
+// Secciones propias: cada una se ve en su página (/futbol/[rama], /polideportivo/[disciplina] o /socios). "Todas" es el panel principal.
 const SECCIONES_NOTICIA: [string, string][] = [
   ['Fútbol Profesional', '/futbol/profesional'],
   ['Primera Local', '/futbol/primera-local'],
@@ -331,6 +348,8 @@ const SECCIONES_NOTICIA: [string, string][] = [
   ['Inferiores', '/futbol/inferiores'],
   ['Escuelita', '/futbol/escuelita'],
   ['Futsal', '/futbol/futsal'],
+  ['Hockey', '/polideportivo/hockey'],
+  ['Voley', '/polideportivo/voley'],
   ['Socios', '/socios'],
 ]
 
@@ -978,6 +997,113 @@ function ConsultasTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
             ))}
           </ul>
         )}
+      </div>
+    </div>
+  )
+}
+
+/* ==================== ENCARGADOS ==================== */
+
+// Encargado de cada disciplina del polideportivo: su WhatsApp sale en el botón "Contactar al encargado".
+function EncargadosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
+  const [encargados, setEncargados] = useState<Encargado[] | null>(null)
+  const [editando, setEditando] = useState<Encargado | null>(null)
+  const [form, setForm] = useState({ nombre: '', telefono: '' })
+
+  const cargar = useCallback(async () => {
+    const { data, error } = await sb.from('encargados').select('*').order('orden')
+    if (error) {
+      mostrarToast('Error cargando encargados')
+      return
+    }
+    setEncargados((data ?? []) as Encargado[])
+  }, [mostrarToast])
+
+  useEffect(() => {
+    cargar()
+  }, [cargar])
+
+  function abrirEditar(e: Encargado) {
+    setEditando(e)
+    setForm({ nombre: e.nombre, telefono: e.telefono })
+  }
+
+  async function guardar() {
+    if (!editando) return
+    if (!form.nombre.trim()) return mostrarToast('Falta el nombre')
+    const telefono = form.telefono.trim() ? aWhatsApp(form.telefono) : ''
+    if (telefono && telefono.length < 12) return mostrarToast('Revisá el teléfono (con código de área)')
+    const { error } = await sb.from('encargados')
+      .update({ nombre: form.nombre.trim(), telefono, updated_at: new Date().toISOString() })
+      .eq('clave', editando.clave)
+    if (error) return mostrarToast('Error al guardar')
+    mostrarToast('Encargado actualizado')
+    setEditando(null)
+    cargar()
+  }
+
+  return (
+    <div id="page-encargados" className="page active">
+      <div className="page-header">
+        <div>
+          <h1>Encargados</h1>
+          <p className="page-sub">El botón &quot;Contactar al encargado&quot; del Polideportivo abre el WhatsApp de cada uno. Sin teléfono, queda el formulario por email.</p>
+        </div>
+      </div>
+      <div className="tabla-container">
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Disciplina</th>
+                <th>Encargado</th>
+                <th>WhatsApp</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {encargados === null ? (
+                <tr className="loading-row"><td colSpan={4}>Cargando</td></tr>
+              ) : encargados.length === 0 ? (
+                <tr><td colSpan={4}><Vacio icono="encargados" texto="Sin encargados cargados" /></td></tr>
+              ) : (
+                encargados.map(e => (
+                  <tr key={e.clave}>
+                    <td>{e.disciplina}</td>
+                    <td>{e.nombre || '—'}</td>
+                    <td>{e.telefono ? `+${e.telefono}` : '—'}</td>
+                    <td>
+                      <button className="btn-action btn-edit" onClick={() => abrirEditar(e)}>Editar</button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div
+        className={`modal-overlay${editando ? ' open' : ''}`}
+        onClick={e => {
+          if (e.target === e.currentTarget) setEditando(null)
+        }}
+      >
+        <div className="modal-box">
+          <h3>Encargado de {editando?.disciplina}</h3>
+          <div className="form-group">
+            <label>Nombre</label>
+            <input type="text" placeholder="Nombre y apellido" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label>WhatsApp</label>
+            <input type="tel" placeholder="387 5123456" value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} />
+          </div>
+          <div className="modal-actions">
+            <button className="btn-cancel" onClick={() => setEditando(null)}>Cancelar</button>
+            <button className="btn-save" onClick={guardar}>Guardar</button>
+          </div>
+        </div>
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import { createPublicClient } from './supabase/public'
 import type { CategoriaSocio, Noticia } from './types'
+import { ENCARGADOS_BASE, type Encargado } from './polideportivo'
 
 // Lecturas públicas (RLS: solo publicadas / activas). Si Supabase falla, la página igual renderiza.
 
@@ -55,3 +56,14 @@ export const fmtPesos = (n: number) => `$${Number(n).toLocaleString('es-AR')}`
 
 export const fmtFecha = (iso: string) =>
   new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Argentina/Salta' })
+
+export async function getEncargados(): Promise<Encargado[]> {
+  try {
+    const { data, error } = await createPublicClient().from('encargados').select('*').order('orden')
+    if (error) throw error
+    return (data as Encargado[]).length ? (data as Encargado[]) : ENCARGADOS_BASE
+  } catch (err) {
+    console.error('[encargados] lectura falló, uso valores base:', err)
+    return ENCARGADOS_BASE
+  }
+}

@@ -5,16 +5,24 @@ import Link from 'next/link'
 import ContactModal from './ContactModal'
 import { GLOBALFAN_TIENDA } from '@/lib/globalfan'
 import { RAMAS_FUTBOL } from '@/lib/futbol'
+import { DISCIPLINAS_POLI } from '@/lib/polideportivo'
 
-type Item = { href: string; label: string; img: string; externo?: boolean; futbol?: boolean }
+type Sub = { href: string; label: string }
+type Item = { href: string; label: string; img: string; externo?: boolean; sub?: Sub[] }
+
+const SUB_FUTBOL: Sub[] = RAMAS_FUTBOL.map(r => ({ href: `/futbol/${r.slug}`, label: r.label }))
+const SUB_POLI: Sub[] = [
+  { href: '/polideportivo', label: 'Todas las disciplinas' },
+  ...DISCIPLINAS_POLI.map(d => ({ href: `/polideportivo/${d.slug}`, label: d.label })),
+]
 
 const LINKS: Item[] = [
   { href: '/', label: 'Inicio', img: '/images/bienvenida/fray-tribuna-dia.jpg' },
   { href: '/noticias', label: 'Noticias', img: '/images/hinchada-lerma.jpg' },
-  { href: '/futbol/profesional', label: 'Fútbol', img: '/images/ascenso.jpg', futbol: true },
+  { href: '/futbol/profesional', label: 'Fútbol', img: '/images/ascenso.jpg', sub: SUB_FUTBOL },
   { href: '/socios', label: 'Socios', img: '/images/bienvenida/fray-somos-seremos.jpg' },
   { href: GLOBALFAN_TIENDA, label: 'Tienda del Santo', img: '/images/tienda/camiseta-oficial-juventud-antoniana-t-2026/4.webp', externo: true },
-  { href: '/polideportivo', label: 'Polideportivo', img: '/images/futsal2.jpg' },
+  { href: '/polideportivo', label: 'Polideportivo', img: '/images/futsal2.jpg', sub: SUB_POLI },
   { href: '/historia', label: 'Historia', img: '/images/plantel71.jpg' },
   { href: '/estatuto', label: 'Estatuto', img: '/estatuto/pagina-05.webp' },
 ]
@@ -25,7 +33,7 @@ export default function Header() {
   const [menu, setMenu] = useState(false)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [activo, setActivo] = useState(0)
-  const [futbolAbierto, setFutbolAbierto] = useState(false)
+  const [subAbierto, setSubAbierto] = useState<string | null>(null)
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : ''
@@ -37,7 +45,7 @@ export default function Header() {
     }
   }, [menu])
 
-  const cerrar = () => { setMenu(false); setFutbolAbierto(false) }
+  const cerrar = () => { setMenu(false); setSubAbierto(null) }
 
   return (
     <>
@@ -49,14 +57,14 @@ export default function Header() {
 
         <nav className="nav-desk" aria-label="Principal">
           {LINKS.slice(1).map(l =>
-            l.futbol ? (
+            l.sub ? (
               <div key={l.href} className="nav-drop">
                 <button type="button" className="nav-drop-btn" aria-haspopup="true">
-                  Fútbol <span aria-hidden>▾</span>
+                  {l.label} <span aria-hidden>▾</span>
                 </button>
                 <div className="nav-drop-menu">
-                  {RAMAS_FUTBOL.map(r => (
-                    <Link key={r.slug} href={`/futbol/${r.slug}`}>{r.label}</Link>
+                  {l.sub.map(r => (
+                    <Link key={r.href} href={r.href}>{r.label}</Link>
                   ))}
                 </div>
               </div>
@@ -95,25 +103,25 @@ export default function Header() {
               <>
                 <small>{String(i + 1).padStart(2, '0')}</small>
                 {l.label}
-                {l.futbol && <span aria-hidden>{futbolAbierto ? ' −' : ' +'}</span>}
+                {l.sub && <span aria-hidden>{subAbierto === l.href ? ' −' : ' +'}</span>}
               </>
             )
             return (
               <li key={l.href} style={{ transitionDelay: menu ? `${120 + i * 55}ms` : '0ms' }}>
-                {l.futbol ? (
+                {l.sub ? (
                   <>
                     <a
                       href={l.href}
                       {...props}
-                      aria-expanded={futbolAbierto}
-                      onClick={e => { e.preventDefault(); setFutbolAbierto(v => !v) }}
+                      aria-expanded={subAbierto === l.href}
+                      onClick={e => { e.preventDefault(); setSubAbierto(v => (v === l.href ? null : l.href)) }}
                     >
                       {contenido}
                     </a>
-                    {futbolAbierto && (
+                    {subAbierto === l.href && (
                       <div className="menu-sub">
-                        {RAMAS_FUTBOL.map(r => (
-                          <Link key={r.slug} href={`/futbol/${r.slug}`} onClick={cerrar} tabIndex={menu ? 0 : -1}>
+                        {l.sub.map(r => (
+                          <Link key={r.href} href={r.href} onClick={cerrar} tabIndex={menu ? 0 : -1}>
                             {r.label}
                           </Link>
                         ))}
