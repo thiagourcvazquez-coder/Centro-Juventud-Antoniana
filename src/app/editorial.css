@@ -61,6 +61,8 @@
 .ed-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 12px;
   padding: 16px 30px;
   border-radius: 999px;
@@ -503,8 +505,9 @@ body.menu-abierto .btn-whatsapp { display: none; }
 .ed-visita-col .ed-titulo { font-size: clamp(40px, 5.4vw, 80px); margin-bottom: 40px; }
 .ed-horarios { list-style: none; border-top: 1px solid var(--linea); }
 .ed-horarios li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; text-align: right; padding: 20px 0; border-bottom: 1px solid var(--linea); }
-.ed-horarios span { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gris); }
+.ed-horarios li > span { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gris); }
 .ed-horarios b { font-family: var(--display); font-weight: 400; font-size: 34px; letter-spacing: 0.04em; }
+.ed-nowrap { white-space: nowrap; }
 .ed-visita-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .ed-visita-videos video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 4px; background: var(--azul-800); }
 .ed-visita-videos video:nth-child(2) { margin-top: 48px; }
@@ -578,7 +581,9 @@ body.menu-abierto .btn-whatsapp { display: none; }
   .ed-explora-flecha { opacity: 1; transform: none; }
   .ed-visita { grid-template-columns: 1fr; padding: 80px 5vw; }
   .ed-pagehero { padding: 80px 5vw 20px; }
-  .ed-footer-top { grid-template-columns: 1fr 1fr; }
+  .ed-footer-top { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  /* En celulares chicos "Polideportivo" no entraba en la columna. */
+  .ed-footer-lista a { font-size: clamp(26px, 8.4vw, 34px); }
   .ed-manifiesto-pin { padding: 0 5vw; }
 }
 
@@ -781,6 +786,7 @@ body::before {
 .pg { padding: 140px 6vw 60px; max-width: 1400px; margin: 0 auto; }
 .pg-head { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; margin-bottom: 56px; }
 .pg-bajada { max-width: 640px; font-size: 18px; line-height: 1.6; color: var(--gris); }
+.pg-404 { min-height: 72vh; }
 
 .nt-home { padding: 110px 6vw 80px; background: var(--azul-marino-navy); }
 .nt-home-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 44px; }
@@ -861,6 +867,16 @@ body::before {
 .so-tabla tbody th { font-weight: 600; }
 .so-tabla td b { color: var(--blanco); }
 .so-tabla td:last-child { color: var(--gris); }
+/* En celular la tabla se apila: cada beneficio con sus dos valores abajo, sin deslizar de costado. */
+@media (max-width: 640px) {
+  .so-tabla { min-width: 0; }
+  .so-tabla thead { display: none; }
+  .so-tabla, .so-tabla tbody { display: block; }
+  .so-tabla tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--borde); }
+  .so-tabla th, .so-tabla td { padding: 0; border: 0; }
+  .so-tabla tbody th { grid-column: 1 / -1; margin-bottom: 10px; font-size: 16px; }
+  .so-tabla td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--oro); }
+}
 .so-final { display: flex; justify-content: center; padding: 70px 0 20px; }
 
 .fb-img { width: 100%; max-height: 480px; object-fit: cover; border-radius: 8px; margin-bottom: 24px; }
@@ -981,6 +997,6 @@ body::before {
 @media (max-width: 760px) {
   .ev-barra { top: 70px; }
   .ev-top { justify-content: center; }
-  .ev-btn { padding: 8px 13px; font-size: 11px; }
+  .ev-btn { padding: 12px 13px; font-size: 11px; }
 }
 @media (max-width: 1500px) and (min-width: 1361px) { .nav-desk { gap: 18px; } }

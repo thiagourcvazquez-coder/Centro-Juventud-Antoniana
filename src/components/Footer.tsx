@@ -28,7 +28,7 @@ export default function Footer() {
             <li><Link href="/noticias">Noticias</Link></li>
             <li><Link href="/socios">Socios</Link></li>
             <li><Link href="/historia">Historia</Link></li>
-            <li><Link href="/futbol/profesional">Fútbol</Link></li>
+            <li><Link href="/partidos">Partidos</Link></li>
             <li><a href={GLOBALFAN_TIENDA} target="_blank" rel="noopener noreferrer">Tienda del Santo</a></li>
             <li><Link href="/polideportivo">Polideportivo</Link></li>
           </ul>

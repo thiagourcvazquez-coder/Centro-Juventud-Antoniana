@@ -15,6 +15,12 @@ export async function generateMetadata({ params }: Props) {
   }
 }
 
+// Los textos copiados de Instagram traen letras "negrita" Unicode que la fuente del sitio no tiene
+// y se ven con otra tipografía: se muestran como letras comunes en negrita.
+const NEGRITA_UNICODE = /([\u{1D400}-\u{1D7FF}][\u{1D400}-\u{1D7FF}̀-ͯ ]*)/u
+const conNegritas = (texto: string) =>
+  texto.split(NEGRITA_UNICODE).map((t, i) => (i % 2 ? <strong key={i}>{t.normalize('NFKC')}</strong> : t))
+
 export default async function NoticiaPage({ params }: Props) {
   const n = await getNoticia((await params).slug)
   if (!n) notFound()
@@ -31,7 +37,7 @@ export default async function NoticiaPage({ params }: Props) {
         {n.bajada && <p className="nt-art-bajada">{n.bajada}</p>}
         {n.imagen_url && <img className="nt-art-img" src={n.imagen_url} alt="" />}
         <div className="nt-art-cuerpo">
-          {n.contenido.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}
+          {n.contenido.split(/\n\s*\n/).map((p, i) => <p key={i}>{conNegritas(p)}</p>)}
         </div>
       </article>
       <SponsorsOficiales />

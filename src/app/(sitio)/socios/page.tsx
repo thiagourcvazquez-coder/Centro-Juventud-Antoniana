@@ -72,7 +72,7 @@ export default async function SociosPage() {
             </thead>
             <tbody>
               {COMPARATIVA.map(([b, si, no]) => (
-                <tr key={b}><th scope="row">{b}</th><td><b>{si}</b></td><td>{no}</td></tr>
+                <tr key={b}><th scope="row">{b}</th><td data-label="Socio CJA"><b>{si}</b></td><td data-label="No socio">{no}</td></tr>
               ))}
             </tbody>
           </table>
