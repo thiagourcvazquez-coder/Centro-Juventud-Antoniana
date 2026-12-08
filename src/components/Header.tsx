@@ -38,10 +38,13 @@ export default function Header() {
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : ''
+    // Con el menú abierto el header queda arriba y se oculta el botón de WhatsApp (editorial.css).
+    document.body.classList.toggle('menu-abierto', menu)
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
     addEventListener('keydown', esc)
     return () => {
       document.body.style.overflow = ''
+      document.body.classList.remove('menu-abierto')
       removeEventListener('keydown', esc)
     }
   }, [menu])
@@ -115,7 +118,14 @@ export default function Header() {
                       href={l.href}
                       {...props}
                       aria-expanded={subAbierto === l.href}
-                      onClick={e => { e.preventDefault(); setSubAbierto(v => (v === l.href ? null : l.href)) }}
+                      onClick={e => {
+                        e.preventDefault()
+                        const abrir = subAbierto !== l.href
+                        setSubAbierto(abrir ? l.href : null)
+                        // Si el submenú queda abajo de la pantalla, se desliza para mostrarlo.
+                        const li = e.currentTarget.parentElement
+                        if (abrir) requestAnimationFrame(() => li?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+                      }}
                     >
                       {contenido}
                     </a>

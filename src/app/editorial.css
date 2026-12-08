@@ -225,8 +225,13 @@
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
+  /* "safe": si no entra, se puede scrollear desde arriba sin que se corte */
+  align-content: center;
+  align-content: safe center;
+  column-gap: 4vw;
   padding: 110px 6vw 60px;
-  gap: 4vw;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   clip-path: inset(0 0 100% 0);
   visibility: hidden;
   transition: clip-path 0.8s var(--ease), visibility 0s 0.8s;
@@ -245,7 +250,8 @@
   align-items: baseline;
   gap: 18px;
   font-family: var(--display);
-  font-size: clamp(40px, 6.5vw, 96px);
+  /* también según el alto, para que la lista entre en pantallas bajas */
+  font-size: clamp(34px, min(6.5vw, 7.4vh), 96px);
   line-height: 1;
   text-transform: uppercase;
   color: var(--blanco);
@@ -255,13 +261,20 @@
 }
 .menu-full li a.on { opacity: 1; color: var(--celeste); transform: translateX(18px); }
 .menu-full li a small { font-family: var(--serif); font-style: italic; font-size: 20px; letter-spacing: 0; color: var(--gris); }
-.menu-sub { display: flex; flex-direction: column; gap: 6px; padding: 8px 0 14px 46px; }
-.menu-sub a { font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blanco); text-decoration: none; opacity: 0.8; }
-.menu-sub a:hover { color: var(--celeste); opacity: 1; }
-.menu-prev { position: relative; height: min(64vh, 560px); border-radius: 6px; overflow: hidden; }
+.menu-sub { display: flex; flex-direction: column; padding: 4px 0 12px 46px; }
+/* Más específico que ".menu-full li a": el submenú va en letra chica, con alto cómodo para tocar */
+.menu-full .menu-sub a {
+  display: block; padding: 10px 0; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.2;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--blanco); text-decoration: none; opacity: 0.85;
+}
+.menu-full .menu-sub a:hover { color: var(--celeste); opacity: 1; }
+.menu-prev { grid-row: 1 / span 2; grid-column: 2; position: relative; height: min(64vh, 560px); border-radius: 6px; overflow: hidden; }
 .menu-prev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12); transition: opacity 0.6s, transform 1.2s var(--ease); }
 .menu-prev img.on { opacity: 1; transform: scale(1); }
-.menu-cta { position: absolute; left: 6vw; bottom: 40px; }
+.menu-cta { grid-column: 1; justify-self: start; margin-top: 36px; }
+/* Con el menú abierto: el header (botón Cerrar) queda arriba y WhatsApp no tapa nada */
+body.menu-abierto .header { z-index: 1150; }
+body.menu-abierto .btn-whatsapp { display: none; }
 
 /* ---------- Marquee ---------- */
 .ed-marquee {
@@ -530,10 +543,13 @@
 @media (max-width: 860px) {
   .header { padding: 12px 18px; }
   .header .logo { font-size: 19px; }
-  .menu-full { grid-template-columns: 1fr; padding-top: 100px; align-content: start; }
+  .menu-full {
+    display: flex; flex-direction: column; align-items: stretch;
+    padding: 96px 6vw calc(32px + env(safe-area-inset-bottom));
+  }
   .menu-prev { display: none; }
   .menu-full li a.on { transform: none; }
-  .menu-cta { left: 6vw; bottom: 28px; }
+  .menu-cta { align-self: flex-start; margin-top: 28px; }
 
   .ed-manifiesto { height: 220vh; }
   .ed-cifras { grid-template-columns: 1fr 1fr; }
