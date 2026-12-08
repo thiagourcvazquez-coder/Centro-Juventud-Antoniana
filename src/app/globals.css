@@ -241,7 +241,7 @@ header a {
 
 .bienvenida {
   position: relative;
-  height: 500vh;
+  height: 280vh;
 }
 
 .bienvenida-pin {
@@ -305,13 +305,44 @@ header a {
   50%      { transform: translateY(7px); }
 }
 
-/* Fotos dispersas que aparecen con el scroll */
+/* Fotos dispersas: se abren todas juntas con un rebote al empezar a bajar */
+.bienvenida-fotos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 .bienvenida-item {
   position: absolute;
   margin: 0;
   opacity: 0;
   pointer-events: none;
+  transform: translateY(80px) scale(0.82) rotate(var(--rot, 0deg));
+  transition:
+    opacity 0.45s ease,
+    transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
   will-change: transform, opacity;
+}
+
+.bienvenida.abiertas .bienvenida-item {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotate(var(--rot, 0deg));
+}
+
+/* Flotan suave de arriba a abajo; duración y desfase por foto en línea */
+.bienvenida-item img {
+  animation: bienvenidaFlotar 3.6s ease-in-out infinite;
+}
+
+@keyframes bienvenidaFlotar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida-item { transition: none; }
+  .bienvenida-item img { animation: none; }
 }
 
 .bienvenida-item img {
@@ -2342,7 +2373,7 @@ header a {
   .flecha { font-size: 16px; width: 36px; height: 36px; }
 
   /* Bienvenida scroll vertical */
-  .bienvenida { height: 460vh; }
+  .bienvenida { height: 260vh; }
   .bienvenida-texto h2 { font-size: clamp(42px, 13vw, 68px); }
   .bi-1 { left: 4%;   top: 6%;  width: 44vw; }
   .bi-7 { right: 4%;  top: 9%;  width: 42vw; }
