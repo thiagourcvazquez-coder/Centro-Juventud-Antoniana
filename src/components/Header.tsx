@@ -10,9 +10,9 @@ import { DISCIPLINAS_POLI } from '@/lib/polideportivo'
 type Sub = { href: string; label: string }
 type Item = { href: string; label: string; img: string; externo?: boolean; sub?: Sub[] }
 
-const SUB_FUTBOL: Sub[] = RAMAS_FUTBOL.map(r => ({ href: `/futbol/${r.slug}`, label: r.label }))
-// Las de fútbol ya están en el desplegable de Fútbol: acá van las propias y el link a todas.
+// Todo el polideportivo: las ramas del fútbol (el profesional está en Partidos), hockey, voley y el link a todas.
 const SUB_POLI: Sub[] = [
+  ...RAMAS_FUTBOL.filter(r => r.slug !== 'profesional').map(r => ({ href: `/futbol/${r.slug}`, label: r.label })),
   ...DISCIPLINAS_POLI.map(d => ({ href: `/polideportivo/${d.slug}`, label: d.label })),
   { href: '/polideportivo', label: 'Ver todas las disciplinas' },
 ]
@@ -20,7 +20,7 @@ const SUB_POLI: Sub[] = [
 const LINKS: Item[] = [
   { href: '/', label: 'Inicio', img: '/images/bienvenida/fray-tribuna-dia.jpg' },
   { href: '/noticias', label: 'Noticias', img: '/images/hinchada-lerma.jpg' },
-  { href: '/futbol/profesional', label: 'Fútbol', img: '/images/ascenso.jpg', sub: SUB_FUTBOL },
+  { href: '/partidos', label: 'Partidos', img: '/images/ascenso.jpg' },
   { href: '/socios', label: 'Socios', img: '/images/bienvenida/fray-somos-seremos.jpg' },
   { href: GLOBALFAN_TIENDA, label: 'Tienda del Santo', img: '/images/tienda/camiseta-oficial-juventud-antoniana-t-2026/4.webp', externo: true },
   { href: '/polideportivo', label: 'Polideportivo', img: '/images/futsal2.jpg', sub: SUB_POLI },
