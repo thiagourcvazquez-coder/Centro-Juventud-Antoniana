@@ -8,13 +8,14 @@ export const DISCIPLINAS_POLI = [
 // pos_x / pos_y: punto de la foto que queda a la vista (0 a 100). zoom: 1 = sin acercar.
 export type FotoPoli = { id: string; disciplina: string; url: string; pos_x: number; pos_y: number; zoom: number; orden: number }
 
-// Medida de cada foto en la web (ancho, alto en px), en computadora y en celular: la vista previa del panel usa la misma proporción.
+// Medida de cada foto en la web (ancho, alto en px), en computadora y en celular. La proporción es fija
+// en globals.css (fútbol 5:4, el resto 4:5), así la vista previa del panel coincide en cualquier pantalla.
 export const CARRUSELES_POLI = [
-  { clave: 'futbol', titulo: 'Futbol Masculino y Femenino', compu: [510, 350], celu: [330, 220] },
-  { clave: 'escuela', titulo: 'Escuela de Futbol', compu: [510, 460], celu: [330, 240] },
-  { clave: 'voley', titulo: 'Voley', compu: [510, 460], celu: [330, 240] },
-  { clave: 'hockey', titulo: 'Hockey', compu: [510, 460], celu: [330, 240] },
-  { clave: 'futsal', titulo: 'Futsal', compu: [510, 460], celu: [330, 240] },
+  { clave: 'futbol', titulo: 'Futbol Masculino y Femenino', compu: [510, 408], celu: [330, 264] },
+  { clave: 'escuela', titulo: 'Escuela de Futbol', compu: [510, 638], celu: [330, 413] },
+  { clave: 'voley', titulo: 'Voley', compu: [510, 638], celu: [330, 413] },
+  { clave: 'hockey', titulo: 'Hockey', compu: [510, 638], celu: [330, 413] },
+  { clave: 'futsal', titulo: 'Futsal', compu: [510, 638], celu: [330, 413] },
 ] as const
 
 export const estiloFoto = (f: Pick<FotoPoli, 'pos_x' | 'pos_y' | 'zoom'>) => ({

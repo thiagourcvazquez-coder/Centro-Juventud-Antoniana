@@ -35,7 +35,8 @@ export default function ActualidadAntoniana({ noticias }: { noticias: Noticia[] 
           <NoticiaCard n={destacada} grande />
           {resto.length > 0 && (
             <div className="nt-home-resto">
-              {resto.slice(0, 3).map(n => <NoticiaFila key={n.id} n={n} />)}
+              {/* Se muestran 3, 4 o 5 según el ancho de pantalla (editorial.css). */}
+              {resto.slice(0, 5).map(n => <NoticiaFila key={n.id} n={n} />)}
             </div>
           )}
         </div>

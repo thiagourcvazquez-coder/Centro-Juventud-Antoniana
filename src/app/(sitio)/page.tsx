@@ -29,7 +29,7 @@ const EMPRENDIMIENTOS = [
 
 export default async function Home() {
   const [noticias, categorias, { next, last }] = await Promise.all([
-    getNoticias(5),
+    getNoticias(6),
     getCategoriasSocios(),
     getJuventudMatches(),
   ])

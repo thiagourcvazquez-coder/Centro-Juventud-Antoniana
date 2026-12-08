@@ -2056,8 +2056,10 @@ header a {
   padding: 26px;
   border-radius: 18px;
   text-align: center;
-  max-width: 100%;
-  margin: 0 auto;
+  /* tope de ancho: con 2 fotos por slide cada una mide como mucho ~510px.
+     Sin margen auto, así las flechas quedan pegadas a la caja. */
+  max-width: 1100px;
+  margin: 0;
   width: 100%;
 }
 
@@ -2088,9 +2090,11 @@ header a {
   border-radius: 12px;
 }
 
+/* Proporción fija en toda pantalla (la misma que la vista previa del panel):
+   fútbol 5:4 (fotos apaisadas), el resto 4:5 (posteos verticales). */
 .slider-item img {
   width: 100%;
-  height: 350px;
+  aspect-ratio: 5 / 4;
   object-fit: cover;
   border-radius: 12px;
 }
@@ -2101,7 +2105,7 @@ header a {
 .slider-futsal img,
 .slider-handball img {
   width: 100%;
-  height: 460px;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: 12px;
 }
@@ -2306,12 +2310,13 @@ header a {
   .polideportivo-contenido h5,
   .polideportivo-contenido h6 { font-size: 28px; }
 
-  .slider-inferiores img,
-  .slider-voley img,
-  .slider-hockey img,
-  .slider-futsal img,
-  .slider-handball img {
-    height: 320px;
+  .polideportivo-box,
+  .inferiores-box,
+  .voley-box,
+  .hockey-box,
+  .futsal-box,
+  .handball-box {
+    max-width: 520px;
   }
 
   /* Card: ~2.2 visibles, se swippea */
@@ -2362,12 +2367,7 @@ header a {
     padding: 14px;
   }
 
-  .slider-item img { height: 220px; }
-  .slider-inferiores img,
-  .slider-voley img,
-  .slider-hockey img,
-  .slider-futsal img,
-  .slider-handball img { height: 240px; }
+
 
   /* Flechas más chicas */
   .flecha { font-size: 16px; width: 36px; height: 36px; }
