@@ -11,13 +11,10 @@ type Sub = { href: string; label: string }
 type Item = { href: string; label: string; img: string; externo?: boolean; sub?: Sub[] }
 
 const SUB_FUTBOL: Sub[] = RAMAS_FUTBOL.map(r => ({ href: `/futbol/${r.slug}`, label: r.label }))
-// Todas las disciplinas del club; las de fútbol llevan a su página de /futbol.
+// Las de fútbol ya están en el desplegable de Fútbol: acá van las propias y el link a todas.
 const SUB_POLI: Sub[] = [
-  { href: '/futbol/profesional', label: 'Fútbol' },
-  { href: '/futbol/femenino', label: 'Fútbol Femenino' },
-  { href: '/futbol/inferiores', label: 'Inferiores' },
   ...DISCIPLINAS_POLI.map(d => ({ href: `/polideportivo/${d.slug}`, label: d.label })),
-  { href: '/futbol/futsal', label: 'Futsal' },
+  { href: '/polideportivo', label: 'Ver todas las disciplinas' },
 ]
 
 const LINKS: Item[] = [
