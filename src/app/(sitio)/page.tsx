@@ -10,7 +10,9 @@ import ActualidadAntoniana from '@/components/home/ActualidadAntoniana'
 import SponsorsOficiales from '@/components/home/SponsorsOficiales'
 import VideoVisible from '@/components/VideoVisible'
 import HaceteSocio from '@/components/home/HaceteSocio'
-import { getCategoriasSocios, getNoticias } from '@/lib/contenido'
+import { Fragment } from 'react'
+import { getCategoriasSocios, getHorarios, getNoticias } from '@/lib/contenido'
+import { horaLarga, turnos } from '@/lib/horarios'
 import { getJuventudMatches } from '@/lib/stats'
 
 // Partidos y noticias se leen en cada request (resultados en vivo).
@@ -28,10 +30,11 @@ const EMPRENDIMIENTOS = [
 ]
 
 export default async function Home() {
-  const [noticias, categorias, { next, last }] = await Promise.all([
+  const [noticias, categorias, { next, last }, horarios] = await Promise.all([
     getNoticias(6),
     getCategoriasSocios(),
     getJuventudMatches(),
+    getHorarios(),
   ])
 
   return (
@@ -83,10 +86,26 @@ export default async function Home() {
             Horarios de <span className="ed-serif ed-celeste">secretaría</span>
           </h2>
           <ul className="ed-horarios">
-            <li><span>Miércoles a viernes</span><b><span className="ed-nowrap">9:00 — 13:00</span> · <span className="ed-nowrap">17:00 — 21:00</span></b></li>
-            <li><span>Sábados</span><b><span className="ed-nowrap">9:00 — 13:00</span> · <span className="ed-nowrap">16:00 — 20:00</span></b></li>
-            <li><span>Domingos</span><b>10:00 — 13:00</b></li>
-            <li><span>Lunes y martes</span><b className="ed-muted">Cerrado</b></li>
+            {horarios.map(h => {
+              const t = turnos(h)
+              return (
+                <li key={h.id}>
+                  <span>{h.dias}</span>
+                  {t.length ? (
+                    <b>
+                      {t.map(([desde, hasta], i) => (
+                        <Fragment key={i}>
+                          {i > 0 && ' · '}
+                          <span className="ed-nowrap">{horaLarga(desde)} — {horaLarga(hasta)}</span>
+                        </Fragment>
+                      ))}
+                    </b>
+                  ) : (
+                    <b className="ed-muted">Cerrado</b>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
         <div className="ed-visita-videos" data-rv>

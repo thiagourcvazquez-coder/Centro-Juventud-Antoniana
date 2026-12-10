@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
+import { getHorarios } from '@/lib/contenido'
+import { diasCortos, horaCorta, turnos } from '@/lib/horarios'
 import { GLOBALFAN_TIENDA } from '@/lib/globalfan'
 
 const REDES = [
@@ -8,7 +11,10 @@ const REDES = [
   { n: 'TikTok', h: 'https://www.tiktok.com/@cja.oficial' },
 ]
 
-export default function Footer() {
+export default async function Footer() {
+  // Solo los días con atención: los cerrados ya se ven en la portada.
+  const abiertos = (await getHorarios()).filter(h => turnos(h).length)
+
   return (
     <footer className="footer ed-footer">
       <div className="ed-footer-top">
@@ -36,9 +42,20 @@ export default function Footer() {
         <div>
           <p className="ed-eyebrow">Secretaría</p>
           <ul className="ed-footer-lista ed-footer-chica">
-            <li>Mié a Vie · <span className="ed-nowrap">9 a 13</span> y <span className="ed-nowrap">17 a 21 hs</span></li>
-            <li>Sáb · <span className="ed-nowrap">9 a 13</span> y <span className="ed-nowrap">16 a 20 hs</span></li>
-            <li>Dom · <span className="ed-nowrap">10 a 13 hs</span></li>
+            {abiertos.map(h => {
+              const t = turnos(h)
+              return (
+                <li key={h.id}>
+                  {diasCortos(h.dias)} ·{' '}
+                  {t.map(([desde, hasta], i) => (
+                    <Fragment key={i}>
+                      {i > 0 && ' y '}
+                      <span className="ed-nowrap">{horaCorta(desde)} a {horaCorta(hasta)}{i === t.length - 1 && ' hs'}</span>
+                    </Fragment>
+                  ))}
+                </li>
+              )
+            })}
           </ul>
         </div>
       </div>

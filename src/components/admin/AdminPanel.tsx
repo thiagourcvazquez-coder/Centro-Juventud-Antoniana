@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { CategoriaSocio, Cliente, Consulta, Noticia } from '@/lib/types'
 import { CARRUSELES_POLI, estiloFoto, type Encargado, type FotoPoli } from '@/lib/polideportivo'
+import { horaLarga, turnos, type Horario } from '@/lib/horarios'
+import { refrescarSitio } from '@/app/admin/acciones'
 
-type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes' | 'encargados' | 'fotos'
+type Tab = 'noticias' | 'consultas' | 'socios' | 'clientes' | 'encargados' | 'horarios' | 'fotos'
 
 // Rol del usuario (app_metadata.rol, lo asigna solo el servidor). 'prensa' solo gestiona noticias y fotos del polideportivo.
 const TABS_PRENSA: Tab[] = ['noticias', 'fotos']
@@ -16,6 +18,7 @@ const TABS: [Tab, string][] = [
   ['socios', 'Socios'],
   ['clientes', 'Clientes'],
   ['encargados', 'Encargados'],
+  ['horarios', 'Horarios'],
   ['fotos', 'Polideportivo'],
 ]
 
@@ -27,6 +30,7 @@ const ICONOS = {
   consultas: <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
   clientes: <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15 4.1a3 3 0 0 1 0 5.8" />,
   encargados: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
+  horarios: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4.5l3 2" />,
   fotos: <path d="M4 6h16v12H4zM4 15l4.5-4.5 4 4 2.5-2.5L20 17M15.5 9.5h.01" />,
   salir: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
 }
@@ -120,6 +124,7 @@ export default function AdminPanel() {
             {actual === 'consultas' && <ConsultasTab mostrarToast={mostrarToast} />}
             {actual === 'clientes' && <ClientesTab mostrarToast={mostrarToast} />}
             {actual === 'encargados' && <EncargadosTab mostrarToast={mostrarToast} />}
+            {actual === 'horarios' && <HorariosTab mostrarToast={mostrarToast} />}
           </>
         )}
       </main>
@@ -1105,6 +1110,196 @@ function EncargadosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) 
           </div>
           <div className="modal-actions">
             <button className="btn-cancel" onClick={() => setEditando(null)}>Cancelar</button>
+            <button className="btn-save" onClick={guardar}>Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ==================== HORARIOS DE SECRETARÍA ==================== */
+
+const HORARIO_VACIO = { dias: '', cerrado: false, desde_1: '', hasta_1: '', desde_2: '', hasta_2: '', orden: '' }
+
+const textoHorario = (h: Horario) =>
+  turnos(h).map(([d, a]) => `${horaLarga(d)} a ${horaLarga(a)}`).join(' y ') || 'Cerrado'
+
+function HorariosTab({ mostrarToast }: { mostrarToast: (m: string) => void }) {
+  const [horarios, setHorarios] = useState<Horario[] | null>(null)
+  const [modalAbierto, setModalAbierto] = useState(false)
+  const [editando, setEditando] = useState<Horario | null>(null)
+  const [form, setForm] = useState(HORARIO_VACIO)
+
+  const cargar = useCallback(async () => {
+    const { data, error } = await sb.from('horarios_secretaria').select('*').order('orden')
+    if (error) {
+      mostrarToast('Error cargando horarios')
+      return
+    }
+    setHorarios((data ?? []) as Horario[])
+  }, [mostrarToast])
+
+  useEffect(() => {
+    cargar()
+  }, [cargar])
+
+  function abrirNuevo() {
+    setEditando(null)
+    setForm({ ...HORARIO_VACIO, orden: String((horarios?.length ?? 0) + 1) })
+    setModalAbierto(true)
+  }
+
+  function abrirEditar(h: Horario) {
+    setEditando(h)
+    setForm({
+      dias: h.dias,
+      cerrado: turnos(h).length === 0,
+      desde_1: h.desde_1 ?? '',
+      hasta_1: h.hasta_1 ?? '',
+      desde_2: h.desde_2 ?? '',
+      hasta_2: h.hasta_2 ?? '',
+      orden: String(h.orden),
+    })
+    setModalAbierto(true)
+  }
+
+  // El pie de las páginas estáticas se regenera con los horarios nuevos.
+  async function avisarSitio() {
+    const { data } = await sb.auth.getSession()
+    if (data.session) await refrescarSitio(data.session.access_token).catch(() => {})
+  }
+
+  async function guardar() {
+    const dias = form.dias.trim()
+    if (!dias) return mostrarToast('Faltan los días')
+    const pares = form.cerrado
+      ? []
+      : [[form.desde_1, form.hasta_1], [form.desde_2, form.hasta_2]].filter(([d, a]) => d || a)
+    if (!form.cerrado && pares.length === 0) return mostrarToast('Cargá al menos un turno o marcá Cerrado')
+    if (pares.some(([d, a]) => !d || !a)) return mostrarToast('Completá desde y hasta en cada turno')
+    if (pares.some(([d, a]) => d >= a)) return mostrarToast('Cada turno tiene que terminar después de empezar')
+    pares.sort(([a], [b]) => a.localeCompare(b))
+    const [t1, t2] = pares
+    const payload = {
+      dias,
+      desde_1: t1?.[0] ?? null,
+      hasta_1: t1?.[1] ?? null,
+      desde_2: t2?.[0] ?? null,
+      hasta_2: t2?.[1] ?? null,
+      orden: Number(form.orden) || 0,
+      updated_at: new Date().toISOString(),
+    }
+    const { error } = editando
+      ? await sb.from('horarios_secretaria').update(payload).eq('id', editando.id)
+      : await sb.from('horarios_secretaria').insert(payload)
+    if (error) return mostrarToast('Error al guardar')
+    mostrarToast(editando ? 'Horario actualizado' : 'Horario agregado')
+    setModalAbierto(false)
+    cargar()
+    avisarSitio()
+  }
+
+  async function eliminar(id: string) {
+    if (!confirm('¿Eliminar este horario?')) return
+    const { error } = await sb.from('horarios_secretaria').delete().eq('id', id)
+    if (error) return mostrarToast('Error al eliminar')
+    mostrarToast('Horario eliminado')
+    cargar()
+    avisarSitio()
+  }
+
+  const hora = (campo: 'desde_1' | 'hasta_1' | 'desde_2' | 'hasta_2', label: string) => (
+    <div className="form-group">
+      <label>{label}</label>
+      <input type="time" value={form[campo]} onChange={e => setForm({ ...form, [campo]: e.target.value })} />
+    </div>
+  )
+
+  return (
+    <div id="page-horarios" className="page active">
+      <div className="page-header">
+        <div>
+          <h1>Horarios</h1>
+          <p className="page-sub">Horarios de secretaría que se muestran en la portada y en el pie de todas las páginas.</p>
+        </div>
+        <button className="btn-add" onClick={abrirNuevo}>
+          + Agregar días
+        </button>
+      </div>
+      <div className="tabla-container">
+        <div style={{ overflowX: 'auto' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>Días</th>
+                <th>Horario</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {horarios === null ? (
+                <tr className="loading-row"><td colSpan={3}>Cargando</td></tr>
+              ) : horarios.length === 0 ? (
+                <tr><td colSpan={3}><Vacio icono="horarios" texto="Sin horarios cargados" /></td></tr>
+              ) : (
+                horarios.map(h => (
+                  <tr key={h.id}>
+                    <td>{h.dias}</td>
+                    <td>{textoHorario(h)}</td>
+                    <td className="td-acciones">
+                      <button className="btn-action btn-edit" onClick={() => abrirEditar(h)}>Editar</button>
+                      <button className="btn-action btn-delete" onClick={() => eliminar(h.id)}>Eliminar</button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div
+        className={`modal-overlay${modalAbierto ? ' open' : ''}`}
+        onClick={e => {
+          if (e.target === e.currentTarget) setModalAbierto(false)
+        }}
+      >
+        <div className="modal-box">
+          <h3>{editando ? 'Editar horario' : 'Nuevo horario'}</h3>
+          <div className="form-group">
+            <label>Días</label>
+            <input type="text" placeholder="Miércoles a viernes" value={form.dias} onChange={e => setForm({ ...form, dias: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input type="checkbox" style={{ width: 'auto' }} checked={form.cerrado} onChange={e => setForm({ ...form, cerrado: e.target.checked })} />
+              Cerrado
+            </label>
+          </div>
+          {!form.cerrado && (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, alignItems: 'end' }}>
+                {hora('desde_1', 'Primer turno, desde')}
+                {hora('hasta_1', 'Hasta')}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, alignItems: 'end' }}>
+                {hora('desde_2', 'Segundo turno, desde')}
+                {hora('hasta_2', 'Hasta')}
+              </div>
+              {(form.desde_2 || form.hasta_2) && (
+                <button className="btn-action btn-delete" style={{ marginLeft: 0, marginBottom: 16 }} onClick={() => setForm({ ...form, desde_2: '', hasta_2: '' })}>
+                  Quitar segundo turno
+                </button>
+              )}
+            </>
+          )}
+          <div className="form-group">
+            <label>Orden</label>
+            <input type="number" value={form.orden} onChange={e => setForm({ ...form, orden: e.target.value })} />
+          </div>
+          <div className="modal-actions">
+            <button className="btn-cancel" onClick={() => setModalAbierto(false)}>Cancelar</button>
             <button className="btn-save" onClick={guardar}>Guardar</button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { createPublicClient } from './supabase/public'
 import type { CategoriaSocio, Noticia } from './types'
 import { ENCARGADOS_BASE, type Encargado, type FotoPoli } from './polideportivo'
+import { HORARIOS_BASE, type Horario } from './horarios'
 
 // Lecturas públicas (RLS: solo publicadas / activas). Si Supabase falla, la página igual renderiza.
 
@@ -77,5 +78,17 @@ export async function getFotosPoli(): Promise<FotoPoli[] | null> {
   } catch (err) {
     console.error('[fotos polideportivo] lectura falló, uso las fotos base:', err)
     return null
+  }
+}
+
+// Horarios de secretaría (portada y pie de página). Si la tabla falla, los de siempre.
+export async function getHorarios(): Promise<Horario[]> {
+  try {
+    const { data, error } = await createPublicClient().from('horarios_secretaria').select('*').order('orden')
+    if (error) throw error
+    return (data as Horario[]).length ? (data as Horario[]) : HORARIOS_BASE
+  } catch (err) {
+    console.error('[horarios] lectura falló, uso valores base:', err)
+    return HORARIOS_BASE
   }
 }
