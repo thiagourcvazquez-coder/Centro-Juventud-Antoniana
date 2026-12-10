@@ -505,7 +505,7 @@ body.menu-abierto .btn-whatsapp { display: none; }
 .ed-visita-col .ed-titulo { font-size: clamp(40px, 5.4vw, 80px); margin-bottom: 40px; }
 .ed-horarios { list-style: none; border-top: 1px solid var(--linea); }
 .ed-horarios li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; text-align: right; padding: 20px 0; border-bottom: 1px solid var(--linea); }
-.ed-horarios li > span { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gris); }
+.ed-horarios li > span { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gris); text-align: left; }
 .ed-horarios b { font-family: var(--display); font-weight: 400; font-size: 34px; letter-spacing: 0.04em; }
 .ed-nowrap { white-space: nowrap; }
 .ed-visita-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
