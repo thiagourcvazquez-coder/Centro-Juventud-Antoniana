@@ -152,6 +152,10 @@ export default function HistoriaPage() {
             <strong>Torneo Argentino A:</strong> 2 veces campeón (1995/96 y
             1997/98).
           </li>
+          <li>
+            <strong>Récord salteño:</strong> Club salteño con más años jugando
+            torneos de AFA y con más años sumando AFA y Consejo Federal.
+          </li>
         </ul>
 
         {/* ===== GALERÍA HISTÓRICA ===== */}
