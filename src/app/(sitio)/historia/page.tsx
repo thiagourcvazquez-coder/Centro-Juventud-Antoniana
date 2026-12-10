@@ -123,15 +123,28 @@ export default function HistoriaPage() {
           Martín.
         </p>
         <p>
-          Hasta el 2006 se mantuvo la categoría, hasta que llego el descenso,
-          varios años en el Argentino/Federal A, hasta un nuevo descenso en el
-          2019 para jugar los torneos regionales hasta la fecha. Lo más
-          destacado antes de este último descenso, fue un partido que mantuvo en
+          Hasta el 2006 se mantuvo la categoría, hasta que llegó el descenso,
+          varios años en el Argentino/Federal A. Lo más destacado de esa etapa
+          fue un partido que mantuvo en
           vilo a la provincia, el 3 de mayo del 2014, por esas cosas del
           destino, tuvieron que jugar un desempate por no descender los máximos
           rivales de la provincia. Luego del empate sin goles, llegaron los
           penales, Mariano Maino (ex arquero del clásico rival) ataja un penal,
           Matías López liquida la serie para enviar al descenso a Central Norte.
+        </p>
+        <p>
+          En 2019 llegó un nuevo descenso, esta vez al Torneo Regional Amateur.
+          La vuelta se dio el 20 de febrero de 2022 en Santiago del Estero: en
+          la final ante Guaraní Antonio Franco de Misiones, el gol de Gustavo
+          Mbombaj le dio al Santo el triunfo por 1 a 0 y el regreso al Federal
+          A.
+        </p>
+        <p>
+          El 5 de noviembre de 2023, otra vez en Santiago del Estero, el Santo
+          jugó ante Sportivo Peñarol de San Juan la final por la permanencia en
+          el Federal A. Unos 12 mil hinchas se movilizaron desde Salta para
+          acompañar al equipo, una muestra de pasión popular que quedó en la
+          historia del club. Juventud ganó 3 a 1 y se quedó en la categoría.
         </p>
 
         <h3>Logros y Récords</h3>
@@ -153,8 +166,10 @@ export default function HistoriaPage() {
             1997/98).
           </li>
           <li>
-            <strong>Récord salteño:</strong> Club salteño con más años jugando
-            torneos de AFA y con más años sumando AFA y Consejo Federal.
+            <strong>Récord salteño:</strong> Ningún club de Salta jugó más
+            temporadas en Primera División y Primera B Nacional: 15 en total, 6
+            Nacionales de Primera y 9 temporadas en la B Nacional. Le siguen
+            Gimnasia y Tiro, con 11, y Central Norte, con 10.
           </li>
         </ul>
 
