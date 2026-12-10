@@ -3,6 +3,7 @@ import './admin.css'
 
 export const metadata: Metadata = {
   title: 'Panel Admin - CJA',
+  robots: { index: false, follow: false },
 }
 
 export default function AdminLayout({

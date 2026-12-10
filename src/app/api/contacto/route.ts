@@ -26,6 +26,8 @@ const envios = new Map<string, number[]>()
 
 function limitado(ip: string) {
   const ahora = Date.now()
+  // Que el mapa no crezca sin límite si llegan muchas IPs distintas.
+  if (envios.size > 5000) for (const [k, v] of envios) if (!v.some(t => ahora - t < VENTANA_MS)) envios.delete(k)
   const lista = (envios.get(ip) ?? []).filter(t => ahora - t < VENTANA_MS)
   lista.push(ahora)
   envios.set(ip, lista)

@@ -7,6 +7,8 @@ import { createPublicClient } from '@/lib/supabase/public'
 // Después de editarlos, el panel llama a esto para que esas páginas se regeneren con los datos nuevos.
 export async function refrescarSitio(token: string) {
   const { data } = await createPublicClient().auth.getUser(token)
-  if (!data.user) return
+  // Solo admin edita horarios: prensa u otra cuenta no puede forzar regeneraciones del sitio.
+  const rol = data.user?.app_metadata?.rol
+  if (!data.user || rol !== 'admin') return
   revalidatePath('/', 'layout')
 }
