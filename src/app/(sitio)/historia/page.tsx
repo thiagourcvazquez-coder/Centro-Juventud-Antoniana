@@ -168,8 +168,7 @@ export default function HistoriaPage() {
           <li>
             <strong>Récord salteño:</strong> Ningún club de Salta jugó más
             temporadas en Primera División y Primera B Nacional: 15 en total, 6
-            Nacionales de Primera y 9 temporadas en la B Nacional. Le siguen
-            Gimnasia y Tiro, con 11, y Central Norte, con 10.
+            Nacionales de Primera y 9 temporadas en la B Nacional.
           </li>
         </ul>
 
